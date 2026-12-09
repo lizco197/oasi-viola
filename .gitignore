@@ -1,0 +1,11 @@
+# file di sistema e cartelle create dagli strumenti di pubblicazione
+.DS_Store
+Thumbs.db
+.vercel
+.netlify
+.wrangler
+
+# Python
+__pycache__/
+
+# sito/ NON va ignorata: e' la cartella generata da pubblicare e va versionata.

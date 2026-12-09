@@ -1,0 +1,4 @@
+# A capo in stile Unix (LF) per tutti i file di testo, su ogni sistema operativo.
+# sito/ e' generata da scripts/sito.py e "controlla" la confronta byte per byte con le
+# sorgenti: con gli a capo di Windows (CRLF) il confronto fallirebbe.
+* text=auto eol=lf

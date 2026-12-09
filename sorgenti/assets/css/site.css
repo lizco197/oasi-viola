@@ -1,0 +1,373 @@
+/* font-display: block: i caratteri sono incorporati nella pagina e sono pronti in pochi decimi di
+   secondo; nel frattempo il testo in Fraunces resta invisibile invece di comparire per un attimo
+   nel carattere di riserva (che ha larghezze diverse e farebbe saltare l'impaginazione). */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: block;
+  src: url('/assets/fonts/fraunces-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 300 600;
+  font-display: block;
+  src: url('/assets/fonts/fraunces-italic.woff2') format('woff2-variations');
+}
+
+:root {
+  --canvas: #efebe3;
+  --ink: #2b2430;
+  --lavanda: #8b6fa3;
+  --lavanda-testo: #62497a;
+  --lavanda-chiara: #c9bad8;
+  --ambra: #5c4033;
+  --hairline: #ddd6ca;
+  --paper: #ffffff;
+  --muted: #6f6659;
+  --display: 'Fraunces', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 640px) {
+  .wrap { padding: 0 8vw; }
+}
+/* blocchi di contenuto: stessa spaziatura verticale delle vecchie <section> */
+section, .blocco { padding: clamp(56px, 9vw, 104px) 0; }
+/* capitoli della one-page (#storia, #metodo, #olio, #privacy): contenitori senza spaziatura propria */
+section.capitolo { padding: 0; }
+.blocco.section-flush { padding-top: 0; }
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lavanda-testo);
+  font-weight: 600;
+  margin: 0 0 18px;
+}
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; }
+.prose { max-width: 62ch; }
+.prose p { margin: 0 0 1em; }
+a { color: var(--lavanda-testo); }
+a:focus-visible { outline: 2px solid var(--lavanda-testo); outline-offset: 3px; }
+
+/* header */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+  position: relative;
+  z-index: 5;
+}
+.wordmark { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 26px; color: var(--ink); text-decoration: none; }
+.site-header .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+.site-nav { display: flex; gap: 28px; font-size: 14px; letter-spacing: 0.06em; flex-wrap: wrap; }
+/* voci del menu: area cliccabile alta 44 px (bersagli touch) senza cambiare l'impaginazione:
+   il padding in più è compensato da margini negativi e la riga sotto resta dov'era */
+.site-nav a { color: var(--ink); text-decoration: none; position: relative; padding: 9px 3px 12px; margin: -9px -3px; }
+.site-nav a::after {
+  content: '';
+  position: absolute;
+  left: 3px; right: calc(100% - 3px); bottom: 9px;
+  height: 1px;
+  background: var(--lavanda-testo);
+  transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.site-nav a:hover::after, .site-nav a:focus-visible::after { right: 3px; }
+.site-nav a:hover, .site-nav a:focus-visible { color: var(--lavanda-testo); }
+@media (max-width: 640px) { .site-nav { display: none; } }
+
+.btn-ig {
+  display: inline-block;
+  background: var(--lavanda);
+  color: var(--paper);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 12px 22px;
+  min-height: 44px;
+  transition: background 0.3s ease;
+  will-change: transform;
+}
+.btn-ig:hover, .btn-ig:focus-visible { background: var(--lavanda-testo); }
+.btn-ig.ghost { background: transparent; color: var(--lavanda-testo); border: 1px solid var(--lavanda); }
+.btn-ig.ghost:hover { background: var(--lavanda-chiara); }
+.btn-ig:focus-visible { outline: 2px solid var(--lavanda-testo); outline-offset: 3px; }
+
+/* hero con foto campo */
+.hero {
+  position: relative;
+  background: linear-gradient(#e9e2f0 0%, #f2edf0 55%, #f5f1ec 100%);
+  border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
+}
+/* .hero-media riceve la parallasse (GSAP), .hero-photo lo zoom d'ingresso (CSS): due elementi distinti,
+   così le due trasformazioni non si sovrascrivono */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+}
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(100deg, rgba(239, 235, 227, 0.94) 0%, rgba(239, 235, 227, 0.72) 42%, rgba(239, 235, 227, 0.12) 78%, rgba(239, 235, 227, 0) 100%);
+}
+@media (max-width: 760px) {
+  .hero-veil { background: linear-gradient(180deg, rgba(239, 235, 227, 0.95) 0%, rgba(239, 235, 227, 0.75) 55%, rgba(239, 235, 227, 0.2) 100%); }
+}
+.hero .wrap { position: relative; z-index: 3; }
+.hero-inner { padding-top: clamp(48px, 7vw, 96px); padding-bottom: clamp(150px, 20vw, 260px); }
+
+/* fascia campo animato (sopra il footer) */
+.field-band {
+  position: relative;
+  height: clamp(200px, 28vw, 360px);
+  overflow: hidden;
+  background: linear-gradient(#e9e2f0 0%, #f2edf0 55%, #f5f1ec 100%);
+  border-top: 1px solid var(--hairline);
+}
+.hero h1 {
+  font-size: clamp(2.8rem, 9vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  max-width: 12ch;
+}
+/* Da 662 px in su il titolo sta su una riga (con Fraunces il limite di 12ch smette di mandarlo a capo
+   proprio a 662 px). Senza limite resta su una riga anche con il carattere di riserva, che è più largo:
+   così l'arrivo di Fraunces non cambia il numero di righe e non sposta la pagina. */
+@media (min-width: 662px) {
+  .hero h1 { max-width: none; }
+}
+/* parole del titolo già divise nel markup (span.w-mask > span.w) per l'animazione d'ingresso */
+.hero h1 .w-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.hero h1 .w { display: inline-block; }
+.hero p.sub { max-width: 44ch; font-size: 19px; margin: 26px 0 34px; }
+.hero .eyebrow { color: var(--ink); opacity: 0.75; }
+#field {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: clamp(230px, 33vw, 410px);
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* animazione d'ingresso della hero: solo CSS, parte al primo disegno della pagina senza aspettare
+   lo script. Riprende i valori della vecchia animazione GSAP (power3.out = easeOutQuart,
+   power2.out = easeOutCubic). Fill "backwards": prima di partire mostra lo stato iniziale, alla fine
+   lascia gli stili normali (così non blocca opacità e trasformazioni impostate da altre regole o da GSAP).
+   Eyebrow, sottotitolo e bottone salgono senza dissolvenza: sono visibili fin dal primo disegno
+   (con una dissolvenza da opacità 0 il browser li considererebbe "disegnati" solo alla fine).
+   Con "riduci movimento" non c'è nessuna animazione. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 .w { animation: oasi-parola 1.1s cubic-bezier(0.165, 0.84, 0.44, 1) 0.15s backwards; }
+  .hero h1 .w-mask:nth-child(2) .w { animation-delay: 0.24s; }
+  .hero h1 .w-mask:nth-child(3) .w { animation-delay: 0.33s; }
+  .hero [data-hero] { animation: oasi-sale 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.55s backwards; }
+  .hero [data-hero='2'] { animation-delay: 0.65s; }
+  .hero [data-hero='3'] { animation-delay: 0.75s; }
+  .hero-photo { animation: oasi-zoom 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) backwards; }
+}
+@keyframes oasi-parola { from { transform: translateY(115%) rotate(3deg); } }
+@keyframes oasi-sale { from { transform: translateY(24px); } }
+@keyframes oasi-zoom { from { transform: scale(1.07); } }
+
+/* intestazione dei capitoli (era la testata delle pagine interne) */
+.section-head { border-bottom: 1px solid var(--hairline); }
+.section-head .inner { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(36px, 5vw, 60px); }
+.section-head h2 { font-size: clamp(2.2rem, 6vw, 4.2rem); letter-spacing: -0.015em; max-width: 16ch; }
+
+img.photo { width: 100%; height: auto; display: block; border: 1px solid var(--hairline); }
+img.circle { border-radius: 50%; aspect-ratio: 1; object-fit: cover; }
+
+/* griglie */
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 72px); align-items: center; }
+.split.rev { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+@media (max-width: 760px) { .split, .split.rev { grid-template-columns: 1fr; } }
+
+/* bande scure */
+.band { background: var(--ink); color: var(--paper); overflow: hidden; }
+.band .eyebrow { color: var(--lavanda-chiara); }
+
+.marquee {
+  border-top: 1px solid rgba(201, 186, 216, 0.25);
+  padding: 18px 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.marquee-track { display: inline-flex; will-change: transform; }
+.marquee span {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+  color: var(--lavanda-chiara);
+  padding: 0 28px;
+}
+.marquee .sep { color: var(--paper); opacity: 0.5; font-style: normal; }
+
+.band blockquote {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.7rem, 4.4vw, 3.2rem);
+  line-height: 1.25;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+.band blockquote .qw { display: inline-block; }
+.band blockquote footer { font-family: var(--sans); font-style: normal; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--lavanda-chiara); margin-top: 26px; }
+
+/* step list */
+.steps { display: grid; margin-top: 8px; }
+.step {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 180px;
+  gap: 28px;
+  align-items: center;
+  padding: 30px 0;
+  border-top: 1px solid var(--hairline);
+}
+.step:last-child { border-bottom: 1px solid var(--hairline); }
+.step .n { font-family: var(--display); font-size: 2rem; color: var(--lavanda-testo); font-variant-numeric: tabular-nums; }
+.step h3 { font-size: 1.35rem; margin-bottom: 6px; }
+.step p { margin: 0; color: var(--muted); font-size: 15px; max-width: 55ch; }
+.step .thumb { width: 180px; aspect-ratio: 4 / 3; }
+@media (max-width: 760px) {
+  .step { grid-template-columns: 40px minmax(0, 1fr); gap: 18px; }
+  .step .thumb { grid-column: 2; width: 100%; max-width: 280px; }
+}
+
+/* scheda olio */
+.scheda dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; margin: 28px 0; font-size: 15px; }
+.scheda dt { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.scheda dd { margin: 0; }
+@media (max-width: 480px) {
+  .scheda dl { grid-template-columns: 1fr; gap: 2px; }
+  .scheda dt { margin-top: 14px; }
+}
+.flag {
+  font-size: 13px;
+  color: var(--ambra);
+  border-left: 2px solid var(--ambra);
+  padding: 4px 0 4px 14px;
+  max-width: 52ch;
+}
+
+/* wordmark gigante */
+.giant-wrap {
+  overflow: hidden;
+  height: clamp(110px, 17vw, 260px);
+  position: relative;
+  background: var(--canvas);
+}
+.giant {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(150px, 24vw, 360px);
+  line-height: 0.9;
+  color: var(--lavanda-chiara);
+  white-space: nowrap;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0.02em;
+  user-select: none;
+}
+
+/* classi al posto degli attributi style="" (la Content-Security-Policy non ammette stili inline).
+   Selettori con specificità sufficiente a battere le regole generali, come faceva lo style inline. */
+h2.h2-intro { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 20px; }
+.h2-split { font-size: clamp(1.7rem, 3.6vw, 2.4rem); margin-bottom: 18px; }
+h2.h2-contact { font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: 26px; }
+.marquee.marquee-flat { border-top: none; padding: 26px 0; }
+.text-center { text-align: center; }
+p.contact-lead { max-width: 48ch; margin: 0 auto 30px; color: var(--muted); }
+.prose p.scheda-intro { color: var(--muted); margin-top: 0; }
+.prose p.mt-24 { margin-top: 24px; }
+.prose p.mt-28 { margin-top: 28px; }
+
+/* footer */
+.site-footer { background: #f4f1ea; border-top: 1px solid var(--hairline); padding: 56px 0 110px; }
+.site-footer .cols { display: flex; flex-wrap: wrap; gap: 32px 64px; justify-content: space-between; align-items: baseline; }
+.site-footer small { display: block; color: var(--muted); font-size: 13px; max-width: 46ch; margin-top: 14px; }
+.site-footer .footer-legal { margin-top: 36px; }
+.site-footer .footer-legal small { max-width: none; margin-top: 0; padding-top: 18px; border-top: 1px solid var(--hairline); font-size: 12px; }
+/* link del piè di pagina: area cliccabile di almeno 44 x 44 px (bersagli touch) senza cambiare
+   l'impaginazione: i margini negativi compensano altezza e padding in più, il testo resta dov'era */
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; margin: -14px -2px; }
+/* spazio in più sotto il link Instagram: le aree di tocco da 44px dei due link non si sovrappongono */
+.site-footer .cols a + small { margin-top: 20px; }
+
+/* informativa privacy: nascosta, compare solo quando l'indirizzo finisce con #privacy (link nel footer).
+   "Torna al sito" porta a #top e la richiude. Solo CSS, nessuno script. */
+.informativa { display: none; border-top: 1px solid var(--hairline); }
+.informativa:target { display: block; }
+.torna { margin: 0 0 14px; font-size: 14px; letter-spacing: 0.06em; }
+.torna a { display: inline-flex; align-items: center; min-height: 44px; }
+.legal p.torna { margin: 2.6em 0 0; }
+
+/* testi legali */
+.legal { max-width: 70ch; overflow-wrap: break-word; }
+.legal h3 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); margin: 2.2em 0 0.6em; }
+.legal h4 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
+.legal p, .legal ul { margin: 0 0 1em; }
+.legal ul { padding-left: 1.2em; }
+.legal li { margin-bottom: 0.35em; }
+.legal .updated { color: var(--muted); font-size: 15px; }
+.legal .summary { background: var(--paper); border: 1px solid var(--hairline); padding: 22px 26px; margin: 28px 0 8px; }
+.legal .summary h3 { margin-top: 0; }
+.legal .summary ul { margin-bottom: 0; }
+.legal .table-wrap { overflow-x: auto; margin: 0 0 1em; }
+.legal table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--hairline); }
+.legal th { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+/* sticky IG (solo mobile) */
+.sticky-ig { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 30; }
+@media (max-width: 720px) { .sticky-ig { display: block; } }
+
+/* stampa: con l'informativa aperta (#privacy) si stampa solo l'informativa */
+@media print {
+  body:has(#privacy:target) > :not(#privacy) { display: none; }
+  /* in stampa tutto visibile, anche i blocchi non ancora comparsi con lo scroll */
+  .reveal, .reveal-scale, .step, .wipe, .quote .qw { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .sticky-ig { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .site-nav a::after { transition: none; }
+}

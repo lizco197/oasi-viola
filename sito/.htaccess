@@ -1,0 +1,62 @@
+# Configurazione per hosting Apache (hosting condiviso tradizionale).
+# File GENERATO da scripts/sito.py: non modificarlo a mano, si riscrive a ogni "genera".
+# Gli stessi header sono in _headers e vercel.json.
+
+DirectoryIndex index.html
+
+# Niente elenco dei file nelle cartelle.
+# Se l'hosting risponde "500 Internal Server Error" dopo il caricamento, commenta questa riga
+# (alcuni hosting non permettono di cambiare "Options" da .htaccess).
+Options -Indexes
+
+# File e cartelle che iniziano con il punto (.git, .DS_Store ...) e file di configurazione
+# degli altri hosting: rispondono "non trovato". Resta raggiungibile /.well-known/
+# (serve per i certificati HTTPS).
+RedirectMatch 404 /\.(?!well-known/)
+RedirectMatch 404 ^/(vercel\.json|_headers|_redirects)$
+
+# Tipi MIME corretti (necessari con X-Content-Type-Options: nosniff)
+<IfModule mod_mime.c>
+  AddType image/svg+xml .svg
+  AddDefaultCharset utf-8
+</IfModule>
+
+# Compressione: index.html contiene tutto il sito e compresso arriva prima, soprattutto da telefono.
+# Si attiva solo se l'hosting ha i moduli necessari (altrimenti queste righe vengono ignorate).
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml application/xml image/svg+xml
+  </IfModule>
+</IfModule>
+
+# Header di sicurezza
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'sha256-8gMe36BqygRo6cU5q/hV4hKqst4Z12sgFYLR4iwx4CU='; style-src 'sha256-49eV+hWxnku/vLuhGrPREqR0hXRhwfd8mxK/VcIyhDI='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; frame-ancestors 'none'"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+  Header always set X-Frame-Options "DENY"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+</IfModule>
+
+# Redirect forzato da HTTP a HTTPS: volutamente COMMENTATO.
+# Molti hosting lo attivano gia' dal pannello di controllo, e dietro un proxy o una CDN
+# la variabile %{HTTPS} puo' risultare "off" anche in HTTPS, causando un ciclo infinito di redirect.
+# Attivalo (togliendo i # dalle 5 righe sotto) solo DOPO che il certificato HTTPS e' attivo
+# e solo se l'hosting non offre gia' l'opzione "Forza HTTPS".
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} !=on
+#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+# Redirect permanenti (301) dai vecchi indirizzi delle pagine interne alle sezioni della pagina unica.
+# NE lascia il carattere # cosi' com'e' (senza, diventerebbe %23 e il redirect non funzionerebbe).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^storia/?$ /#storia [NE,R=301,L]
+  RewriteRule ^metodo/?$ /#metodo [NE,R=301,L]
+  RewriteRule ^olio/?$ /#olio [NE,R=301,L]
+  RewriteRule ^privacy/?$ /#privacy [NE,R=301,L]
+</IfModule>

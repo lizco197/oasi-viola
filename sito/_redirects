@@ -1,0 +1,10 @@
+# Redirect permanenti (301) dai vecchi indirizzi delle pagine interne alle sezioni della pagina unica.
+# Per Cloudflare Pages e Netlify. File GENERATO da scripts/sito.py: non modificarlo a mano.
+/storia    /#storia    301
+/storia/   /#storia    301
+/metodo    /#metodo    301
+/metodo/   /#metodo    301
+/olio      /#olio      301
+/olio/     /#olio      301
+/privacy   /#privacy   301
+/privacy/  /#privacy   301

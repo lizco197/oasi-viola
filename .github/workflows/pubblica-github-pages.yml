@@ -1,0 +1,50 @@
+# Pubblica la cartella sito/ su GitHub Pages. Parte SOLO a mano:
+# scheda "Actions" del repository -> "Pubblica su GitHub Pages" -> "Run workflow".
+#
+# Prima volta: Settings -> Pages -> "Build and deployment" -> Source: "GitHub Actions".
+#
+# Prima di pubblicare esegue "python3 scripts/sito.py controlla": se restano dati da
+# compilare, il dominio segnaposto o una sito/ non rigenerata, si ferma e non pubblica.
+#
+# Nota: GitHub Pages ignora _headers, _redirects, .htaccess e vercel.json. Restano attivi
+# solo la Content-Security-Policy scritta dentro index.html e l'HTTPS di GitHub; niente
+# redirect dai vecchi indirizzi (/storia/, /metodo/, /olio/, /privacy/) e niente altri header.
+
+name: Pubblica su GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblicazione.outputs.page_url }}
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v6
+
+      - name: Controllo prima di pubblicare
+        run: python3 scripts/sito.py controlla
+
+      - name: Prepara GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Carica la cartella sito/
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: sito
+
+      - name: Pubblica
+        id: pubblicazione
+        uses: actions/deploy-pages@v4

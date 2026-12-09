@@ -1,0 +1,11 @@
+# Header HTTP per Cloudflare Pages e Netlify.
+# File GENERATO da scripts/sito.py: non modificarlo a mano, si riscrive a ogni "genera".
+# Gli stessi header sono in vercel.json e .htaccess.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-8gMe36BqygRo6cU5q/hV4hKqst4Z12sgFYLR4iwx4CU='; style-src 'sha256-49eV+hWxnku/vLuhGrPREqR0hXRhwfd8mxK/VcIyhDI='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
