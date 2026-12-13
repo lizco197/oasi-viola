@@ -32,7 +32,7 @@ in sorgenti/index.html, robots.txt e sitemap.xml con:
 python3 scripts/sito.py dominio https://dominio-vero.it   (poi genera)
 La sitemap contiene un solo URL (la pagina); robots.txt indica la sitemap. Nessun noindex deve
 restare nella pagina. I vecchi indirizzi /storia/ /metodo/ /olio/ /privacy/ hanno un redirect
-301 alle sezioni (in _redirects, vercel.json, .htaccess generati; non su GitHub Pages).
+301 alle sezioni (nei file generati _redirects e .htaccess).
 
 Prestazioni: tutto il sito è in un file (circa 1,2 MB, circa 0,85 MB compresso). Non aggiungere
 risorse esterne; foto WebP entro il budget (700 KB in tutto, hero 170 KB).

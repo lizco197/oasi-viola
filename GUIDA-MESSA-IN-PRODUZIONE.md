@@ -10,7 +10,7 @@ Questa guida spiega come mettere online il sito e come gestirlo in seguito. È s
 2. [Prima di pubblicare: checklist](#2-prima-di-pubblicare-checklist)
 3. [Pubblicare il sito](#3-pubblicare-il-sito)
 4. [Dopo la pubblicazione](#4-dopo-la-pubblicazione)
-5. [L'indirizzo provvisorio oasi-viola.vercel.app](#5-lindirizzo-provvisorio-oasi-violavercelapp)
+5. [Passaggio al dominio definitivo](#5-passaggio-al-dominio-definitivo)
 6. [Manutenzione e modifiche](#6-manutenzione-e-modifiche)
 7. [Note legali e di business](#7-note-legali-e-di-business-da-verificare)
 8. [Punti aperti consigliati](#8-punti-aperti-consigliati)
@@ -37,11 +37,9 @@ Il pacchetto contiene il sito in **due forme**:
 | `sito/og-image.jpg` | L'immagine che compare quando il link del sito viene condiviso (social, WhatsApp). | Sì |
 | `sito/favicon.svg` | L'icona del sito (è anche già dentro `index.html`). | Sì |
 | `sito/_headers`, `sito/_redirects` | Impostazioni di sicurezza e redirect per Cloudflare Pages e Netlify. | Sì, insieme al resto di `sito/` |
-| `sito/vercel.json` | Le stesse impostazioni per Vercel. | Sì, insieme al resto di `sito/` |
 | `sito/.htaccess` | Le stesse impostazioni per gli hosting tradizionali (Apache). È un file nascosto. | Sì, insieme al resto di `sito/` |
 | `sorgenti/` | I file da modificare: la pagina (`index.html`), il foglio di stile, le animazioni, il carattere tipografico, le foto. | No |
 | `scripts/sito.py` | Il programma che crea `sito/`, inserisce il dominio, controlla il pacchetto e mostra l'anteprima (vedi 2.5). | No |
-| `.github/workflows/pubblica-github-pages.yml` | Istruzioni per pubblicare su GitHub Pages (vedi 3.2). Le usa GitHub, non vanno caricate sul sito. | No |
 | `GUIDA-MESSA-IN-PRODUZIONE.md` | Questa guida. | No |
 | `README.md` | Presentazione del pacchetto. | No |
 | `THIRD-PARTY-NOTICES.md` | Licenze dei componenti di terze parti (vedi punto 11). | No |
@@ -109,19 +107,16 @@ Il sito funziona su qualsiasi hosting di siti statici. Queste sono le strade pre
 
 | Hosting | Come si pubblica | Impostazioni di sicurezza e redirect | Condizioni (da verificare) |
 |---|---|---|---|
-| **1. Cloudflare Pages** (consigliato) | Caricando la cartella `sito` nel pannello, oppure da Git | Sì: file `_headers` e `_redirects` | Il piano gratuito si può usare anche per un'attività e ha banda illimitata. |
-| **2. GitHub Pages** | Da un repository GitHub, con il comando manuale già pronto | **No**: restano solo la protezione scritta nella pagina e l'HTTPS di GitHub; niente redirect | Il piano gratuito richiede un repository **pubblico**. I termini di GitHub escludono l'uso come hosting per gestire un'attività commerciale online: per un sito vetrina è una zona grigia, da valutare. |
-| **3. Vercel** | Da Git o da riga di comando | Sì: file `vercel.json` | Il piano gratuito «Hobby» è riservato per contratto all'uso personale non commerciale: per un'attività serve il piano Pro, a pagamento. |
-| **4. Netlify** | Trascinando la cartella `sito` nel pannello, oppure da Git | Sì: file `_headers` e `_redirects` | Alternativa simile a Cloudflare Pages. |
-| **5. Hosting tradizionale** (FTP, server Apache) | Caricando i file via FTP | Sì: file `.htaccess` | Spesso è un'azienda italiana o europea: semplifica la privacy (vedi sotto). |
+| **1. Cloudflare Workers** (usato dal progetto) | Da Git tramite `wrangler.jsonc`. In alternativa, Cloudflare Pages pubblica `sito/`. | Sì: file `_headers` e `_redirects` | Vedi il [README](README.md#pubblicare-su-cloudflare-workers-da-github). |
+| **2. Netlify** | Trascinando la cartella `sito` nel pannello, oppure da Git | Sì: file `_headers` e `_redirects` | Alternativa simile a Cloudflare Pages. |
+| **3. Hosting tradizionale** (FTP, server Apache) | Caricando i file via FTP | Sì: file `.htaccess` | Spesso è un'azienda italiana o europea: semplifica la privacy (vedi sotto). |
 
 Prima di scegliere, verifica tre cose:
 
 1. **Uso commerciale consentito.** Alcuni piani gratuiti sono riservati a progetti personali (vedi la tabella). Leggi le condizioni aggiornate del piano che scegli.
-2. **Dove stanno i dati.** Cloudflare, GitHub, Vercel e Netlify sono società statunitensi. Con un hosting che ha sede e server nell'Unione europea (Spazio Economico Europeo) la parte privacy sui trasferimenti di dati è più semplice. Questa scelta decide cosa scrivere nella sezione 7 dell'informativa (vedi 2.6).
+2. **Dove stanno i dati.** Cloudflare e Netlify sono società statunitensi. Con un hosting che ha sede e server nell'Unione europea (Spazio Economico Europeo) la parte privacy sui trasferimenti di dati è più semplice. Questa scelta decide cosa scrivere nella sezione 7 dell'informativa (vedi 2.6).
 3. **Accordo sul trattamento dei dati (DPA).** L'hosting registra gli indirizzi IP dei visitatori, che sono dati personali. Scarica e conserva il DPA del fornitore: spesso è incluso nei termini di servizio; per i piani gratuiti verifica che sia previsto. Annota denominazione e sede del fornitore e per quanto tempo conserva i log: servono per l'informativa.
    - **Se il DPA non c'è**, o se il fornitore dichiara di usare i log dei visitatori anche per finalità proprie (per esempio la sicurezza del servizio o obblighi di legge), per quei dati il fornitore è almeno in parte un **titolare autonomo**, non un responsabile: la frase dell'informativa che lo descrive come responsabile del trattamento va cambiata (vedi 2.6, riga 335) e il testo va fatto verificare al consulente.
-   - È il caso da controllare con **GitHub Pages**: la documentazione di GitHub indica che l'indirizzo IP di chi visita un sito Pages viene registrato e conservato per motivi di sicurezza, e per un account gratuito un DPA non è scontato. Verifica le condizioni attuali. Anche per questo conviene preferire Cloudflare Pages, Netlify o un hosting europeo con DPA.
 
 **Anche per l'email.** Il fornitore della casella email scelta al punto 2.2 (es. il servizio di posta dell'hosting o del registrar, Google Workspace, Microsoft 365) tratta per tuo conto i messaggi di chi ti scrive. Anche di lui scarica e conserva il DPA e annota denominazione, sede e se i dati restano nell'Unione europea: servono per le sezioni 6 e 7 dell'informativa. Le caselle gratuite per uso personale spesso non prevedono un DPA: per un'attività conviene una casella professionale, **da verificare con il consulente**.
 
@@ -203,7 +198,7 @@ L'informativa è la parte finale di `sorgenti/index.html`, dalla riga che contie
 | 317 | 1. Titolare | partita IVA oppure, se assente, codice fiscale | Partita IVA; se non c'è, il codice fiscale. |
 | 318 | 1. Titolare | indirizzo email | Email per le richieste privacy. |
 | 333 | 2. Dati di navigazione | periodo di conservazione dei log | Per quanto tempo l'hosting conserva i log: lo trovi nella documentazione o nel DPA del fornitore. |
-| 335 | 2. Dati di navigazione | denominazione e sede del fornitore di hosting | Ragione sociale e indirizzo del fornitore di hosting, come nel contratto o nel DPA. **Se il fornitore non offre un DPA o dichiara di trattare i log dei visitatori anche per finalità proprie** (vedi 2.4, punto 3; è il caso da verificare con GitHub Pages), la frase «che agisce come responsabile del trattamento per conto del Titolare (art. 28 GDPR), sulla base di un accordo sul trattamento dei dati» non è corretta: sostituiscila con una formula da titolare autonomo, ad esempio «che tratta questi dati anche come titolare autonomo, secondo la propria informativa privacy», aggiungendo il link all'informativa del fornitore; adegua allo stesso modo, nella sezione 6, la voce «Fornitore di hosting del Sito: responsabile del trattamento». Il testo va fatto verificare al consulente. |
+| 335 | 2. Dati di navigazione | denominazione e sede del fornitore di hosting | Ragione sociale e indirizzo del fornitore di hosting, come nel contratto o nel DPA. **Se il fornitore non offre un DPA o dichiara di trattare i log dei visitatori anche per finalità proprie** (vedi 2.4, punto 3), la frase «che agisce come responsabile del trattamento per conto del Titolare (art. 28 GDPR), sulla base di un accordo sul trattamento dei dati» non è corretta: sostituiscila con una formula da titolare autonomo, ad esempio «che tratta questi dati anche come titolare autonomo, secondo la propria informativa privacy», aggiungendo il link all'informativa del fornitore; adegua allo stesso modo, nella sezione 6, la voce «Fornitore di hosting del Sito: responsabile del trattamento». Il testo va fatto verificare al consulente. |
 | 347 | 3. Cookie | paragrafo sui cookie tecnici dell'hosting | **Elimina l'intero paragrafo**, da `<p>[DA COMPILARE: solo se...` fino a `</p>`. Dopo la pubblicazione fai il controllo del punto 4.5: se compaiono cookie, aggiungi un paragrafo che li descrive (nome, chi li imposta, a cosa servono, durata). |
 | 360 | 5. Contatti e ordini | numero di telefono per il corriere | Se chiedi il telefono per la spedizione, scrivi «numero di telefono per il corriere». Altrimenti elimina la voce, compresa la virgola che la segue. |
 | 360 | 5. Contatti e ordini | modalità di pagamento accettate | Es. «bonifico bancario». |
@@ -215,7 +210,7 @@ L'informativa è la parte finale di `sorgenti/index.html`, dalla riga che contie
 | 403 | 6. Destinatari | banca o servizio di pagamento | Es. il nome della banca. |
 | 404 | 6. Destinatari | commercialista: nome o studio | Nome o studio del commercialista. |
 | 404 | 6. Destinatari | commercialista: ruolo privacy | Scrivi «responsabile del trattamento» oppure «titolare autonomo», secondo l'incarico. Chiedilo al commercialista o al consulente. |
-| 410 | 7. Trasferimenti fuori UE | nota «tenere solo l'opzione corretta tra A e B» (hosting) | Elimina la nota e l'opzione sbagliata, e davanti alla frase che tieni togli anche la scritta «Opzione A:» o «Opzione B:» (da `<em>` a `</em>` compreso). **Opzione A:** hosting con server nell'UE e nessun accesso dall'estero. **Opzione B:** fornitore statunitense o con accesso dagli USA (es. Cloudflare, GitHub, Vercel, Netlify). |
+| 410 | 7. Trasferimenti fuori UE | nota «tenere solo l'opzione corretta tra A e B» (hosting) | Elimina la nota e l'opzione sbagliata, e davanti alla frase che tieni togli anche la scritta «Opzione A:» o «Opzione B:» (da `<em>` a `</em>` compreso). **Opzione A:** hosting con server nell'UE e nessun accesso dall'estero. **Opzione B:** fornitore statunitense o con accesso dagli USA (es. Cloudflare e Netlify). |
 | 413 | 7. Opzione B (hosting) | nome | Nome del fornitore di hosting (solo se tieni l'opzione B). |
 | 413 | 7. Opzione B (hosting) | quale delle due basi si applica | Controlla se il fornitore è nell'elenco ufficiale del Data Privacy Framework (www.dataprivacyframework.gov). Se c'è, tieni la frase sul «Data Privacy Framework»; se non c'è, tieni quella sulle «clausole contrattuali tipo». Poi elimina la nota. |
 | 415 | 7. Email | nota «tenere solo l'opzione corretta tra A e B» (email) | Come per l'hosting, ma per il fornitore della casella email. **Opzione A:** server nell'UE e nessun accesso dall'estero. **Opzione B:** fornitore statunitense o con accesso dagli USA. Elimina la nota e l'opzione sbagliata, e togli anche la scritta «Opzione A:» o «Opzione B:» (da `<em>` a `</em>` compreso) davanti alla frase che tieni. |
@@ -272,7 +267,7 @@ Il programma controlla:
 
 Si pubblica solo quando l'ultima riga dice **«RISULTATO: OK. La cartella sito/ e' pronta da pubblicare.»** Se dice «RISULTATO: NON PRONTO», correggi quanto elencato, rilancia `genera` se hai cambiato le sorgenti, e rilancia `controlla`.
 
-Un messaggio `ATTENZIONE` su un file nascosto, come `.DS_Store` o la cartella `.vercel`, è solo un avviso, non un errore: questi file non servono al sito e non vengono pubblicati dagli hosting. Se ti dà fastidio, cancellali.
+Un messaggio `ATTENZIONE` su un file nascosto, come `.DS_Store`, è solo un avviso, non un errore: questi file non servono al sito e non vengono pubblicati dagli hosting. Se ti dà fastidio, cancellali.
 
 ### 2.10 Provare il sito sul tuo computer
 
@@ -299,12 +294,16 @@ Regole valide per tutti gli hosting:
 - Prima di ogni pubblicazione: `genera` e poi `controlla`, con «RISULTATO: OK».
 - **Non serve nessun comando di build** o di compilazione sull'hosting: `sito/` è già pronta. Se il pannello lo chiede, lascia il campo vuoto.
 - Non pubblicare mai la cartella del pacchetto intero, né `sorgenti/`.
-- **Vecchi indirizzi.** Prima il sito aveva pagine separate. Chi apre un vecchio indirizzo viene portato alla sezione giusta con un redirect permanente: `/storia/` → `/#storia`, `/metodo/` → `/#metodo`, `/olio/` → `/#olio`, `/privacy/` → `/#privacy`. È previsto su Cloudflare Pages, Netlify (file `_redirects`), Vercel (`vercel.json`) e Apache (`.htaccess`), ma sugli hosting reali va verificato dopo la pubblicazione (punto 4.2); **non** funziona su GitHub Pages. Il browser scorre fino alla sezione solo quando la pagina è arrivata tutta: su una connessione lenta si vede prima l'apertura del sito e, qualche secondo dopo, la pagina scende da sola alla sezione.
-- **Pagina inesistente.** Il sito non ha una pagina «non trovata» propria. Su Vercel, GitHub Pages e Apache compare la pagina di errore dell'hosting; Cloudflare Pages, se manca una pagina di errore, mostra la pagina principale.
+- **Vecchi indirizzi.** Prima il sito aveva pagine separate. Chi apre un vecchio indirizzo viene portato alla sezione giusta con un redirect permanente: `/storia/` → `/#storia`, `/metodo/` → `/#metodo`, `/olio/` → `/#olio`, `/privacy/` → `/#privacy`. È previsto su Cloudflare e Netlify (file `_redirects`) e Apache (`.htaccess`). Va verificato dopo la pubblicazione (punto 4.2). Il browser scorre fino alla sezione solo quando la pagina è arrivata tutta: su una connessione lenta si vede prima l'apertura del sito e, qualche secondo dopo, la pagina scende da sola alla sezione.
+- **Pagina inesistente.** Il sito non ha una pagina «non trovata» propria. Su Cloudflare Workers e Apache compare la pagina di errore dell'hosting; Cloudflare Pages, se manca una pagina di errore, mostra la pagina principale.
 
 I nomi di menu e pulsanti dei pannelli cambiano spesso. Se non trovi esattamente le voci indicate, cerca quelle con un significato simile.
 
-### 3.1 Cloudflare Pages (consigliato)
+### 3.1 Cloudflare
+
+**Cloudflare Workers** è usato per `oasiviola.com`. Per collegare il dominio Aruba e pubblicare da GitHub, segui [i passaggi nel README](README.md#pubblicare-su-cloudflare-workers-da-github).
+
+**Cloudflare Pages** è disponibile come alternativa. I passaggi qui sotto si riferiscono a Pages.
 
 I file usati sono `sito/_headers` (impostazioni di sicurezza) e `sito/_redirects` (vecchi indirizzi), letti automaticamente. Verifica le condizioni aggiornate del piano: oggi il piano gratuito si può usare anche per un'attività e ha banda illimitata.
 
@@ -341,68 +340,9 @@ Come creare lo zip del contenuto di `sito/`:
 
 Con Git l'hosting pubblica la `sito/` che trova nel repository: prima di caricare una modifica rilancia **sempre** `genera` e `controlla` sul tuo computer, e carica insieme sorgenti e `sito/`.
 
-**Dominio senza `www`:** di solito Cloudflare chiede di affidargli la gestione del dominio (cambio dei nameserver). Il pannello lo spiega passo per passo; prima controlla che i record della posta (MX, TXT) vengano ricopiati (vedi 3.7, punto 6).
+**Dominio senza `www`:** di solito Cloudflare chiede di affidargli la gestione del dominio (cambio dei nameserver). Il pannello lo spiega passo per passo; prima controlla che i record della posta (MX, TXT) vengano ricopiati (vedi 3.5, punto 6).
 
-### 3.2 GitHub Pages
-
-Verifica le condizioni aggiornate di GitHub:
-
-- il piano gratuito pubblica il sito solo da un repository **pubblico**: tutto il pacchetto diventa leggibile da chiunque, comprese questa guida e le note in `docs/`. Non contiene segreti, ma valuta se ti va bene;
-- i termini di GitHub escludono l'uso di GitHub Pages come hosting per gestire un'attività commerciale online: per un sito vetrina come questo è una **zona grigia, da valutare**;
-- GitHub Pages **non legge** `_headers`, `_redirects`, `vercel.json` e `.htaccess`. Restano attive la protezione scritta dentro la pagina (la Content-Security-Policy) e l'HTTPS di GitHub; mancano gli altri header di sicurezza (vedi 3.6) e **i redirect dai vecchi indirizzi**: `/storia/` e gli altri mostrano la pagina di errore di GitHub.
-
-Come si pubblica (il pacchetto contiene già il file `.github/workflows/pubblica-github-pages.yml`, che fa tutto da solo ma **parte solo a mano**):
-
-1. Crea un account GitHub intestato all'attività, con autenticazione a due fattori.
-2. Crea un repository **pubblico** e caricaci **l'intero pacchetto**, compresa la cartella `sito/` già generata e la cartella nascosta `.github/`.
-3. Nel repository: *Settings → Pages → Build and deployment → Source:* **GitHub Actions**.
-4. Scheda *Actions* → «Pubblica su GitHub Pages» → *Run workflow*.
-5. Il workflow prima esegue `controlla`: se restano dati da compilare, il dominio di prova o una `sito/` non rigenerata, **si ferma e non pubblica**. Se va tutto bene, pubblica la cartella `sito/` e mostra l'indirizzo del sito.
-6. Per il dominio: *Settings → Pages → Custom domain*, poi imposta i record DNS indicati da GitHub e attiva *Enforce HTTPS*.
-7. Per pubblicare una nuova versione: `genera` e `controlla` sul tuo computer, carica sorgenti e `sito/` aggiornate nel repository, poi di nuovo *Run workflow*.
-
-**Per il tecnico:** sul sito pubblicato restano scaricabili come file normali `_headers`, `_redirects` e `vercel.json`: contengono solo impostazioni, niente di riservato. Le versioni delle action usate dal workflow vanno verificate alla prima esecuzione: se GitHub ne segnala una superata, aggiornala nel file.
-
-### 3.3 Vercel
-
-Il file usato è `sito/vercel.json` (impostazioni di sicurezza e redirect). Viene letto automaticamente solo se Vercel considera `sito` come cartella principale del progetto: per questo serve l'impostazione **Root Directory = `sito`**.
-
-Verifica le condizioni aggiornate: il piano gratuito «Hobby» è riservato per contratto all'uso personale non commerciale. **Per un'attività serve il piano Pro**, a pagamento.
-
-**Strada A: da Git** (ogni modifica caricata su Git ripubblica il sito da sola)
-
-1. Crea un account Vercel intestato all'attività, con un piano che consenta l'uso commerciale.
-2. Carica **l'intero pacchetto**, compresa la cartella `sito/` già generata, in un repository Git **privato** (GitHub, GitLab o Bitbucket) dell'attività.
-3. In Vercel: *Add New… → Project* e importa il repository.
-4. Nelle impostazioni del progetto:
-   - **Framework Preset:** `Other`;
-   - **Root Directory:** `sito` (pulsante *Edit*, poi scegli la cartella `sito`);
-   - **Build Command**, **Output Directory** e **Install Command:** vuoti, cioè nessun comando.
-5. Premi *Deploy*. Vercel assegna un indirizzo provvisorio `….vercel.app`, utile per una prima prova.
-
-Come per Cloudflare, Vercel pubblica la `sito/` presente nel repository: prima di caricare una modifica rilancia `genera` e `controlla`.
-
-**Strada B: da riga di comando (per il tecnico)**
-
-Serve Node.js (versione LTS) installato sul computer. Dalla cartella del pacchetto:
-
-```sh
-cd sito
-npx vercel login
-npx vercel
-npx vercel --prod
-```
-
-- `npx vercel` pubblica una prima versione di prova. Alle domande:
-  - scegli l'account dell'attività;
-  - crea un **nuovo** progetto;
-  - alla domanda sulla cartella del codice rispondi `./` (sei già dentro `sito`);
-  - accetta le impostazioni proposte: nessun comando di build.
-- `npx vercel --prod` pubblica il sito definitivo.
-
-In questa strada **non** impostare Root Directory nel pannello: la cartella pubblicata è già `sito`. Il comando crea una cartella nascosta `sito/.vercel` con il collegamento al progetto. È normale: `genera` non la tocca e `controlla` la segnala solo come avviso.
-
-### 3.4 Netlify
+### 3.2 Netlify
 
 I file usati sono `sito/_headers` e `sito/_redirects`, letti automaticamente. Verifica le condizioni aggiornate del piano scelto.
 
@@ -414,7 +354,7 @@ I file usati sono `sito/_headers` e `sito/_redirects`, letti automaticamente. Ve
 
 In alternativa, Netlify può collegarsi a un repository Git, come Cloudflare Pages. In quel caso imposta **Publish directory:** `sito` e lascia vuoto **Build command**.
 
-### 3.5 Hosting tradizionale (FTP, server Apache)
+### 3.3 Hosting tradizionale (FTP, server Apache)
 
 Il file usato è `sito/.htaccess` (impostazioni di sicurezza, redirect dai vecchi indirizzi, compressione). È un file **nascosto**: su Mac, nel Finder, lo vedi premendo `Cmd + Maiusc + .`.
 
@@ -431,35 +371,35 @@ Il file usato è `sito/.htaccess` (impostazioni di sicurezza, redirect dai vecch
    - Altrimenti cerca nel pannello dell'hosting un'opzione come «Forza HTTPS» e attivala.
    - Se l'opzione non esiste, **per il tecnico:** in `scripts/sito.py`, funzione `testo_htaccess`, ci sono 5 righe già pronte ma disattivate, da `# <IfModule mod_rewrite.c>` a `# </IfModule>`, sotto il commento «Redirect forzato da HTTP a HTTPS». Togli `# ` all'inizio di ognuna (lascia i `%%` come sono: nel file generato diventano `%`), poi `genera`, `controlla` e ricarica `.htaccess`.
    - Fallo solo **dopo** aver attivato il certificato HTTPS. Se il browser dice «troppi reindirizzamenti», rimetti i `#` e rigenera.
-   - Queste righe portano solo da `http` a `https`, non da `www` a senza `www` o viceversa: per quello vedi 3.7, punto 3.
+   - Queste righe portano solo da `http` a `https`, non da `www` a senza `www` o viceversa: per quello vedi 3.5, punto 3.
 
-I file `vercel.json`, `_headers` e `_redirects` su Apache non servono. Puoi caricarli o no: `.htaccess` li rende comunque non raggiungibili.
+I file `_headers` e `_redirects` su Apache non servono. Puoi caricarli o no: `.htaccess` li rende comunque non raggiungibili.
 
 **Per il tecnico:** `.htaccess` funziona solo su server Apache o compatibili, come LiteSpeed. Le impostazioni di sicurezza richiedono `mod_headers`, i redirect `mod_rewrite`, la compressione `mod_deflate` e `mod_filter` (se mancano, quelle righe vengono ignorate). Su un server **nginx** il file viene ignorato: header e redirect vanno configurati dal pannello o chiesti all'assistenza dell'hosting, copiando i valori da `sito/_headers` e `sito/_redirects`.
 
-### 3.6 Altri hosting
+### 3.4 Altri hosting
 
-Su hosting che non permettono di impostare gli header di sicurezza (come GitHub Pages), il sito funziona lo stesso. Resta attiva la protezione inserita nella pagina (la Content-Security-Policy dentro `index.html`). Mancano invece:
+Su hosting che non permettono di impostare gli header di sicurezza, il sito funziona lo stesso. Resta attiva la protezione inserita nella pagina (la Content-Security-Policy dentro `index.html`). Mancano invece:
 
 - la forzatura di HTTPS nel browser (HSTS);
 - la protezione contro l'inserimento del sito in pagine altrui (X-Frame-Options e frame-ancestors);
 - gli altri header descritti al punto 10;
 - i redirect dai vecchi indirizzi.
 
-Per un sito come questo il rischio è basso, ma conviene una delle strade che leggono gli header (Cloudflare Pages, Vercel, Netlify, Apache).
+Per un sito come questo il rischio è basso, ma conviene una delle strade che leggono gli header (Cloudflare, Netlify, Apache).
 
-### 3.7 Collegare il dominio e attivare HTTPS
+### 3.5 Collegare il dominio e attivare HTTPS
 
 1. Nel pannello dell'hosting cerca la sezione dedicata ai domini (*Domains*, *Custom domains* o simili) e aggiungi sia `tuodominio.it` sia `www.tuodominio.it`.
 2. Il pannello ti dice quali **record DNS** impostare dal registrar: record A, CNAME, oppure il cambio dei nameserver. Copiali **esattamente** nel pannello DNS del registrar.
-3. Imposta come principale la versione scelta al punto 2.2, cioè quella usata con il comando `dominio`, e fai reindirizzare l'altra a quella. Su Vercel e Netlify di solito si fa nella stessa sezione dei domini. Su Cloudflare, GitHub Pages e sugli hosting tradizionali cerca nel pannello voci come «redirect dominio», «reindirizzamento» o «alias»: se non le trovi, chiedi all'assistenza dell'hosting di reindirizzare l'altra versione al dominio principale.
+3. Imposta come principale la versione scelta al punto 2.2, cioè quella usata con il comando `dominio`, e fai reindirizzare l'altra a quella. Nel pannello di Cloudflare, Netlify o del tuo hosting cerca nel pannello voci come «redirect dominio», «reindirizzamento» o «alias»: se non le trovi, chiedi all'assistenza dell'hosting di reindirizzare l'altra versione al dominio principale.
 4. L'attivazione richiede da pochi minuti a 24-48 ore.
-5. **HTTPS:** su Cloudflare Pages, GitHub Pages, Vercel e Netlify il certificato si attiva da solo quando il dominio è collegato (su GitHub Pages attiva anche *Enforce HTTPS*). Sugli hosting tradizionali si attiva dal pannello (vedi 3.5).
+5. **HTTPS:** su Cloudflare e Netlify il certificato si attiva da solo quando il dominio è collegato. Sugli hosting tradizionali si attiva dal pannello (vedi 3.3).
 6. Se hai, o vuoi, un'email sul dominio (es. `info@tuodominio.it`), **non cancellare** i record DNS di tipo MX o TXT già presenti: servono alla posta.
 
 > **Attenzione all'impostazione HSTS.** Il sito dice ai browser di usare **solo HTTPS per un anno, anche su tutti i sottodomini** (`includeSubDomains`). È più sicuro. Però, se sul dominio esistono o esisteranno sottodomini che funzionano solo senza HTTPS (es. una webmail o un pannello del registrar senza certificato), quei sottodomini smetteranno di aprirsi per chi ha già visitato il sito.
 >
-> Se non sei sicuro, **prima di pubblicare** (per il tecnico): in `scripts/sito.py`, nell'elenco `HEADER_FISSI`, cambia la riga `"Strict-Transport-Security": "max-age=31536000; includeSubDomains",` in `"Strict-Transport-Security": "max-age=31536000",`, poi `genera` e `controlla`. Il cambiamento finisce da solo in `_headers`, `vercel.json` e `.htaccess`. Una volta pubblicata, l'impostazione resta memorizzata nei browser dei visitatori fino a un anno.
+> Se non sei sicuro, **prima di pubblicare** (per il tecnico): in `scripts/sito.py`, nell'elenco `HEADER_FISSI`, cambia la riga `"Strict-Transport-Security": "max-age=31536000; includeSubDomains",` in `"Strict-Transport-Security": "max-age=31536000",`, poi `genera` e `controlla`. Il cambiamento finisce da solo in `_headers` e `.htaccess`. Una volta pubblicata, l'impostazione resta memorizzata nei browser dei visitatori fino a un anno.
 
 ---
 
@@ -471,14 +411,13 @@ Per un sito come questo il rischio è basso, ma conviene una delle strade che le
   - nel piè di pagina compaiano i dati compilati;
   - il link «Privacy» del piè di pagina apra l'informativa e «← Torna al sito» la richiuda;
   - sul telefono il bottone «Instagram» fisso in basso a destra sia visibile.
-- [ ] **4.2 Vecchi indirizzi** (non su GitHub Pages). Apri `https://www.tuodominio.it/storia/`: devi arrivare alla sezione «La mia storia», con l'indirizzo che finisce con `/#storia`. Prova anche `/metodo/`, `/olio/` e `/privacy/`.
+- [ ] **4.2 Vecchi indirizzi**. Apri `https://www.tuodominio.it/storia/`: devi arrivare alla sezione «La mia storia», con l'indirizzo che finisce con `/#storia`. Prova anche `/metodo/`, `/olio/` e `/privacy/`.
   - **Per il tecnico:** `curl -sI https://www.tuodominio.it/storia/` deve rispondere `301` con `location: /#storia` (su Apache la `location` è l'indirizzo completo, `https://www.tuodominio.it/#storia`: va bene lo stesso).
 - [ ] **4.3 HTTPS.** Apri `http://tuodominio.it`, senza «s» e senza `www`: deve diventare da solo `https://` e arrivare sul dominio principale.
 - [ ] **4.4 Impostazioni di sicurezza.**
-  - Inserisci l'indirizzo del sito su [securityheaders.com](https://securityheaders.com) e su [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory). Il voto dovrebbe essere alto (A o superiore); su GitHub Pages sarà più basso, perché mancano gli header (vedi 3.6).
+  - Inserisci l'indirizzo del sito su [securityheaders.com](https://securityheaders.com) e su [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory). Il voto dovrebbe essere alto (A o superiore).
   - Se il risultato dice che mancano gli header, l'hosting non ha letto il file di sicurezza:
     - su Cloudflare Pages o Netlify controlla che `_headers` sia nella cartella pubblicata;
-    - su Vercel controlla Root Directory = `sito`;
     - su Apache controlla che `.htaccess` sia presente sul server.
   - **Per il tecnico:** `curl -sI https://www.tuodominio.it/` deve mostrare, tra gli altri, `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` e `Cross-Origin-Opener-Policy`.
 - [ ] **4.5 Nessun cookie.**
@@ -503,27 +442,9 @@ Per un sito come questo il rischio è basso, ma conviene una delle strade che le
 
 ---
 
-## 5. L'indirizzo provvisorio oasi-viola.vercel.app
+## 5. Passaggio al dominio definitivo
 
-Oggi il link nella bio di Instagram punta a un indirizzo provvisorio, **https://oasi-viola.vercel.app**. Quell'indirizzo è **ospitato sull'account dello sviluppatore**, non sul tuo:
-
-- non lo controlli;
-- non verrà aggiornato;
-- contiene una versione precedente del sito, senza informativa privacy e senza dati legali.
-
-**Le soluzioni possibili sono due. Al momento della consegna lo sviluppatore ti comunica quale adotta e, in caso di dismissione, la data:**
-
-- **A. Trasferimento del progetto al tuo account Vercel.** Vercel permette di trasferire un progetto da un account all'altro e l'indirizzo `oasi-viola.vercel.app` segue il progetto: link vecchi, post e codici QR continuano a funzionare.
-  - Dopo il trasferimento ripubblica su quel progetto la versione nuova di questo pacchetto (vedi 3.3, Root Directory = `sito`), oppure collega allo stesso progetto il tuo dominio. Eventuali vecchi link a `/storia/`, `/metodo/`, `/olio/` o `/privacy/` dovrebbero essere portati alla sezione giusta dai redirect di `vercel.json`: verificalo dopo la pubblicazione (punto 4.2).
-  - Per un'attività su Vercel serve il piano Pro (vedi 2.4).
-  - Se possibile, fai reindirizzare l'indirizzo `.vercel.app` al dominio definitivo.
-  - In ogni caso la pagina indica già ai motori di ricerca il tuo dominio come indirizzo principale (tag «canonical»).
-- **B. Dismissione.** L'indirizzo provvisorio viene spento a una **data comunicata alla consegna**: pubblica il sito sul tuo dominio prima di quella data. Da quella data `oasi-viola.vercel.app` smetterà di funzionare.
-
-In entrambi i casi, **appena il nuovo sito è online**:
-
-- aggiorna il link nella bio di Instagram (punto 4.8);
-- aggiorna l'indirizzo ovunque compaia: post, storie in evidenza, materiale stampato, codici QR.
+Dopo il deploy su https://oasiviola.com/, aggiorna il link nella bio di Instagram, nei post, nelle storie in evidenza e nei codici QR che puoi sostituire. Il README descrive anche gli indirizzi da aggiornare in Stripe e la verifica del dominio in Search Console.
 
 ---
 
@@ -636,7 +557,7 @@ Oggi il sito **non ha cookie, non usa servizi di terzi e non ha moduli**: per qu
 **Come funziona la CSP (per il tecnico).** La regola di sicurezza «Content-Security-Policy» viene **calcolata da `genera` a ogni esecuzione e non va mai scritta a mano**. Il programma:
 
 - unisce i tre file JavaScript in un solo `<script>` e il foglio di stile, con i caratteri, in un solo `<style>`, e ne calcola l'impronta (hash `sha256`);
-- scrive la regola nel `<meta http-equiv="Content-Security-Policy">` di `sito/index.html` e, con in più `frame-ancestors 'none'` (che funziona solo come header), in `sito/_headers`, `sito/vercel.json` e `sito/.htaccess`. Le quattro copie sono sempre identiche.
+- scrive la regola nel `<meta http-equiv="Content-Security-Policy">` di `sito/index.html` e, con in più `frame-ancestors 'none'` (che funziona solo come header), in `sito/_headers` e `sito/.htaccess`. La politica proviene dalla stessa generazione.
 
 Oggi la regola è: `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests`. Funzionano solo lo script e lo stile con quell'impronta; immagini e caratteri solo se incorporati nella pagina; nessun collegamento ad altri server. Per questo, dopo una modifica allo stile o alle animazioni, l'impronta cambia e basta rilanciare `genera`.
 
@@ -792,7 +713,7 @@ Il dettaglio delle verifiche è in `docs/verifica-sicurezza-e-privacy.md`. In si
 - **Nessun cookie e nessuna memoria nel browser:** verificato scorrendo tutta la pagina.
 - **Nessun servizio di terzi:** carattere tipografico, librerie delle animazioni e foto sono dentro la pagina stessa. Instagram è solo un link: il sito non invia alcun dato a Meta finché il visitatore non clicca.
 - **Nessun modulo, nessun database, nessuna area riservata:** non c'è nulla da «bucare» lato server.
-- **Impostazioni di sicurezza pronte** per Cloudflare Pages, Netlify, Vercel e Apache, generate automaticamente da `genera`. Sono sette:
+- **Impostazioni di sicurezza pronte** per Cloudflare, Netlify e Apache, generate automaticamente da `genera`. Sono sette:
   - Content-Security-Policy, che permette solo lo script e lo stile della pagina (riconosciuti dalla loro impronta) e immagini e caratteri incorporati, e blocca tutto il resto;
   - HSTS, solo HTTPS;
   - protezione contro l'inserimento del sito in pagine altrui;
@@ -800,8 +721,8 @@ Il dettaglio delle verifiche è in `docs/verifica-sicurezza-e-privacy.md`. In si
   - Referrer-Policy, che a Instagram fa sapere solo il dominio di provenienza, non la pagina;
   - disattivazione di fotocamera, microfono, posizione e pagamenti;
   - isolamento dalle finestre di altri siti.
-- In più, la protezione principale (CSP) è **scritta dentro la pagina**: funziona anche su hosting che non permettono impostazioni, come GitHub Pages.
-- **Redirect permanenti** dai vecchi indirizzi delle pagine alle sezioni (tranne su GitHub Pages).
+- In più, la protezione principale (CSP) è **scritta dentro la pagina**: funziona anche su hosting che non permettono impostazioni.
+- **Redirect permanenti** dai vecchi indirizzi delle pagine alle sezioni.
 - **Foto senza dati di posizione:** nessuna delle foto contiene dati EXIF o GPS.
 - **Nessun segreto nel pacchetto:** nessuna password, chiave o token. Il sito non ne ha bisogno.
 - **Blocco dell'elenco dei file e dei file nascosti** su Apache.

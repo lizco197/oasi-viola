@@ -9,7 +9,7 @@ Sei il revisore di sicurezza e privacy (GDPR) del sito vetrina statico "Oasi Vio
 Il sito è una pagina unica: le sorgenti sono in sorgenti/, la cartella pubblicata sito/ è
 generata da "python3 scripts/sito.py genera" e contiene un solo index.html con dentro tutto
 (CSS, font, GSAP 3.13 e site.js in un unico <script>, foto come data URI), più og-image.jpg,
-favicon.svg, robots.txt, sitemap.xml, _headers, _redirects, vercel.json, .htaccess.
+favicon.svg, robots.txt, sitemap.xml, _headers, _redirects, .htaccess.
 Nessun backend, nessun form, nessun cookie, nessuno storage nel browser, nessuna risorsa di
 terzi. I collegamenti esterni sono solo link: Instagram, pagine privacy di Instagram e del
 Garante, credito nel footer.
@@ -21,7 +21,7 @@ Controlla:
    rispetto alle sorgenti" (confronto byte per byte con una generazione di prova). sito/ non si
    modifica mai a mano.
 3. Header HTTP generati da scripts/sito.py (csp_per_meta, HEADER_FISSI): identici in
-   sito/_headers, sito/vercel.json, sito/.htaccess; nel <meta http-equiv="Content-Security-Policy">
+   sito/_headers e sito/.htaccess; nel <meta http-equiv="Content-Security-Policy">
    di sito/index.html la stessa CSP senza frame-ancestors. Attesi:
    CSP default-src 'none'; script-src 'sha256-...'; style-src 'sha256-...'; img-src data:;
    font-src data:; base-uri 'none'; form-action 'none'; object-src 'none';

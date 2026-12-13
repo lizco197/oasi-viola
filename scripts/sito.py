@@ -33,7 +33,6 @@ import gzip
 import hashlib
 import html
 import http.server
-import json
 import re
 import sys
 import tempfile
@@ -58,7 +57,7 @@ FILE_COPIATI = ("og-image.jpg", "favicon.svg", "robots.txt", "sitemap.xml")
 FILE_CON_DOMINIO = ("index.html", "robots.txt", "sitemap.xml")
 
 # Redirect permanenti (301) dai vecchi indirizzi delle pagine interne alle sezioni
-# della pagina unica. GitHub Pages non li supporta (vedi la guida).
+# della pagina unica.
 REDIRECT = (
     ("/storia/", "/#storia"),
     ("/metodo/", "/#metodo"),
@@ -71,7 +70,7 @@ REDIRECT = (
 BUDGET_FOTO = 700 * 1024
 BUDGET_HERO = 170 * 1024
 
-# Header HTTP di sicurezza: l'UNICO elenco, da cui nascono _headers, vercel.json,
+# Header HTTP di sicurezza: l'UNICO elenco, da cui nascono _headers,
 # .htaccess e gli header dell'anteprima. La Content-Security-Policy si aggiunge in
 # testa (vedi header_http) perche' contiene gli hash calcolati a ogni "genera".
 HEADER_FISSI = {
@@ -537,7 +536,6 @@ class Generatore:
         header = header_http(csp)
         file["_headers"] = testo_headers(header).encode("utf-8")
         file["_redirects"] = testo_redirects().encode("utf-8")
-        file["vercel.json"] = testo_vercel(header).encode("utf-8")
         file[".htaccess"] = testo_htaccess(header).encode("utf-8")
         return dict(sorted(file.items()))
 
@@ -551,9 +549,9 @@ def varianti_redirect():
 
 def testo_headers(header):
     righe = [
-        "# Header HTTP per Cloudflare Pages e Netlify.",
+        "# Header HTTP per Cloudflare e Netlify.",
         "# File GENERATO da scripts/sito.py: non modificarlo a mano, si riscrive a ogni \"genera\".",
-        "# Gli stessi header sono in vercel.json e .htaccess.",
+        "# Gli stessi header sono in .htaccess.",
         "/*",
     ]
     righe += ["  %s: %s" % (nome, valore) for nome, valore in header.items()]
@@ -563,22 +561,10 @@ def testo_headers(header):
 def testo_redirects():
     righe = [
         "# Redirect permanenti (301) dai vecchi indirizzi delle pagine interne alle sezioni della pagina unica.",
-        "# Per Cloudflare Pages e Netlify. File GENERATO da scripts/sito.py: non modificarlo a mano.",
+        "# Per Cloudflare e Netlify. File GENERATO da scripts/sito.py: non modificarlo a mano.",
     ]
     righe += ["%-10s %-11s 301" % (vecchio, nuovo) for vecchio, nuovo in varianti_redirect()]
     return "\n".join(righe) + "\n"
-
-
-def testo_vercel(header):
-    configurazione = {
-        "headers": [{
-            "source": "/(.*)",
-            "headers": [{"key": nome, "value": valore} for nome, valore in header.items()],
-        }],
-        "redirects": [{"source": vecchio, "destination": nuovo, "statusCode": 301}
-                      for vecchio, nuovo in varianti_redirect()],
-    }
-    return json.dumps(configurazione, indent=2, ensure_ascii=False) + "\n"
 
 
 def testo_htaccess(header):
@@ -589,7 +575,7 @@ def testo_htaccess(header):
     return """\
 # Configurazione per hosting Apache (hosting condiviso tradizionale).
 # File GENERATO da scripts/sito.py: non modificarlo a mano, si riscrive a ogni "genera".
-# Gli stessi header sono in _headers e vercel.json.
+# Gli stessi header sono in _headers.
 
 DirectoryIndex index.html
 
@@ -602,7 +588,7 @@ Options -Indexes
 # degli altri hosting: rispondono "non trovato". Resta raggiungibile /.well-known/
 # (serve per i certificati HTTPS).
 RedirectMatch 404 /\\.(?!well-known/)
-RedirectMatch 404 ^/(vercel\\.json|_headers|_redirects)$
+RedirectMatch 404 ^/(_headers|_redirects)$
 
 # Tipi MIME corretti (necessari con X-Content-Type-Options: nosniff)
 <IfModule mod_mime.c>
@@ -879,7 +865,7 @@ def comando_controlla(_args):
 
     # 3) file essenziali in sito/
     r.sezione("File essenziali in sito/")
-    essenziali = ["index.html"] + list(FILE_COPIATI) + ["_headers", "_redirects", "vercel.json", ".htaccess"]
+    essenziali = ["index.html"] + list(FILE_COPIATI) + ["_headers", "_redirects", ".htaccess"]
     mancanti = [nome for nome in essenziali if not (SITO / nome).is_file() or (SITO / nome).stat().st_size == 0]
     if mancanti:
         r.errore("mancano file in sito/:", mancanti, "esegui: python3 scripts/sito.py genera")
@@ -1024,7 +1010,7 @@ class GestoreAnteprima(http.server.BaseHTTPRequestHandler):
         if percorso in self.redirect:
             return self.invia(301, b"", {"Location": self.redirect[percorso]}, con_corpo)
         relativo_url = percorso.lstrip("/")
-        if self.con_header and (nascosto(relativo_url) or relativo_url in ("_headers", "_redirects", "vercel.json")):
+        if self.con_header and (nascosto(relativo_url) or relativo_url in ("_headers", "_redirects")):
             return self.non_trovato(con_corpo)  # come sull'hosting: i file di configurazione non si vedono
         file = (self.cartella / relativo_url).resolve()
         if file != self.cartella and self.cartella not in file.parents:

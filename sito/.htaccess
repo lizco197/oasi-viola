@@ -1,6 +1,6 @@
 # Configurazione per hosting Apache (hosting condiviso tradizionale).
 # File GENERATO da scripts/sito.py: non modificarlo a mano, si riscrive a ogni "genera".
-# Gli stessi header sono in _headers e vercel.json.
+# Gli stessi header sono in _headers.
 
 DirectoryIndex index.html
 
@@ -13,7 +13,7 @@ Options -Indexes
 # degli altri hosting: rispondono "non trovato". Resta raggiungibile /.well-known/
 # (serve per i certificati HTTPS).
 RedirectMatch 404 /\.(?!well-known/)
-RedirectMatch 404 ^/(vercel\.json|_headers|_redirects)$
+RedirectMatch 404 ^/(_headers|_redirects)$
 
 # Tipi MIME corretti (necessari con X-Content-Type-Options: nosniff)
 <IfModule mod_mime.c>
@@ -31,7 +31,7 @@ RedirectMatch 404 ^/(vercel\.json|_headers|_redirects)$
 
 # Header di sicurezza
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'none'; script-src 'sha256-8gMe36BqygRo6cU5q/hV4hKqst4Z12sgFYLR4iwx4CU='; style-src 'sha256-49eV+hWxnku/vLuhGrPREqR0hXRhwfd8mxK/VcIyhDI='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'sha256-i5opLPPECSbreDnln77jqoGz8YQ7h8JnT4F9fOtOXzc='; style-src 'sha256-s91RMPn+ltT3UXob+Mmhr5+ElfBzrQPQ0dhnyM53qGE='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; frame-ancestors 'none'"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"

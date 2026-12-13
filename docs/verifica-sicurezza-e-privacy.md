@@ -17,7 +17,7 @@ Le istruzioni operative sono in `GUIDA-MESSA-IN-PRODUZIONE.md`.
 
 - `index.html`: la pagina unica del sito, con l'informativa privacy, e dentro **tutto** quello che serve (stile, carattere tipografico, script delle animazioni, foto);
 - `og-image.jpg`, `favicon.svg`, `robots.txt`, `sitemap.xml`: file per social, icona e motori di ricerca;
-- `_headers`, `_redirects`, `vercel.json`, `.htaccess`: impostazioni di sicurezza e redirect per i diversi hosting.
+- `_headers`, `_redirects`, `.htaccess`: impostazioni di sicurezza e redirect per i diversi hosting.
 
 Sono stati controllati anche le sorgenti e il programma che genera `sito/`.
 
@@ -34,14 +34,14 @@ Sono stati controllati anche le sorgenti e il programma che genera `sito/`.
   - errori in console;
   - violazioni della Content-Security-Policy;
   - funzionamento di animazioni, caratteri, foto e ancore.
-- **Prove degli header di sicurezza** con il server locale del comando `anteprima`, che applica gli stessi header e redirect scritti in `_headers`, `vercel.json` e `.htaccess`.
+- **Prove degli header di sicurezza** con il server locale del comando `anteprima`, che applica gli stessi header e redirect scritti in `_headers` e `.htaccess`.
 - **Confronto visivo.** La pagina generata è identica, pixel per pixel, alla versione delle sorgenti (a 1440 e 390 px, compresa l'informativa). I blocchi ripresi dalle vecchie pagine hanno la stessa impaginazione di prima.
 - **Prove del programma `scripts/sito.py`** su una copia del pacchetto: casi corretti; domini non validi; segnaposto rimasti; `sito/` non rigenerata, modificata a mano o con file in più; file mancanti; stili e script scritti nella pagina, risorse esterne; file con gli a capo di Windows; risultato identico a ogni esecuzione.
 
 **Limiti.**
 
 - Il file `.htaccess` non è stato provato su un server Apache reale: è stato verificato solo leggendolo.
-- I redirect con il simbolo `#` nella destinazione non sono stati provati su Cloudflare Pages, Netlify e Vercel reali, solo con il server locale: vanno controllati dopo la pubblicazione (guida, punto 4.2).
+- I redirect con il simbolo `#` nella destinazione non sono stati provati su Cloudflare Pages e Netlify reali, solo con il server locale: vanno controllati dopo la pubblicazione (guida, punto 4.2).
 - HSTS ha effetto solo in HTTPS, quindi in locale ne è stata verificata solo la sintassi.
 - Il comportamento dell'hosting scelto (cookie propri, log, compressione, pagina per gli indirizzi inesistenti) si potrà verificare solo dopo la pubblicazione.
 
@@ -61,7 +61,7 @@ Tutti i rilievi erano di gravità bassa o informativa e sono stati corretti o do
 
 | # | Rilievo | Gravità | Stato |
 |---|---|---|---|
-| S1 | Nessun header HTTP di sicurezza e nessuna configurazione per l'hosting. | Bassa | **Corretto.** Sette header, generati da un unico elenco in `scripts/sito.py` e scritti identici in tre formati: `_headers` (Cloudflare Pages, Netlify), `vercel.json` (Vercel), `.htaccess` (Apache). |
+| S1 | Nessun header HTTP di sicurezza e nessuna configurazione per l'hosting. | Bassa | **Corretto.** Sette header, generati da un unico elenco in `scripts/sito.py` e scritti in due formati: `_headers` (Cloudflare e Netlify) e `.htaccess` (Apache). |
 | S2 | Attributi di stile e script scritti dentro le pagine impedivano una Content-Security-Policy rigorosa. | Bassa | **Corretto.** Stili in classi del foglio di stile. Nella pagina generata c'è un solo `<style>` e un solo `<script>`, ammessi dalla CSP tramite la loro impronta (hash sha256), senza `'unsafe-inline'`: 0 violazioni. `genera` rifiuta script e stili scritti nella pagina; `controlla` segnala `style=`, gestori `on…=` e `javascript:` nelle sorgenti. |
 | S3 | Il README originale era rivolto a chi lavorava al sito e sarebbe finito online se si fosse pubblicata la cartella principale. | Bassa | **Corretto.** Le parti da pubblicare sono separate nella cartella `sito/`, generata; il README è stato riscritto. |
 | S4 | Sitemap, robots e indirizzi della pagina puntavano all'indirizzo provvisorio. | Bassa | **Corretto.** Ora puntano al dominio segnaposto, che il comando `dominio` sostituisce. URL assoluti per anteprime social, canonical e dati strutturati. |
@@ -73,8 +73,8 @@ Tutti i rilievi erano di gravità bassa o informativa e sono stati corretti o do
 | S10 | Metadati di foto, caratteri e commenti nel codice. | Informativa | **Nessuna azione.** Nessun dato EXIF o GPS nelle 9 foto WebP del sito, in `og-image.jpg` e nei JPG di partenza; nessuna informazione interna nei file. |
 | S11 | Inserimento del sito in pagine altrui (clickjacking). | Informativa | **Corretto.** `frame-ancestors 'none'` e `X-Frame-Options: DENY` negli header. |
 | S12 | Segreti (password, chiavi API, token) nel materiale consegnato. | – | **Nessuno trovato.** Il sito non ne ha bisogno. |
-| S13 | Passaggio a pagina unica: i vecchi indirizzi `/storia/`, `/metodo/`, `/olio/`, `/privacy/` non esistono più. | Informativa | **Corretto.** Redirect permanenti (301) alle sezioni in `_redirects`, `vercel.json` e `.htaccess`, con e senza barra finale. GitHub Pages non li supporta. |
-| S14 | Pagina generata a partire dalle sorgenti: rischio che la cartella pubblicata non corrisponda ai file modificati. | Informativa | **Corretto.** `controlla` rigenera il sito in una cartella temporanea e lo confronta byte per byte con `sito/`; il workflow di GitHub Pages esegue `controlla` e non pubblica se fallisce. |
+| S13 | Passaggio a pagina unica: i vecchi indirizzi `/storia/`, `/metodo/`, `/olio/`, `/privacy/` non esistono più. | Informativa | **Corretto.** Redirect permanenti (301) alle sezioni in `_redirects` e `.htaccess`, con e senza barra finale. |
+| S14 | Pagina generata a partire dalle sorgenti: rischio che la cartella pubblicata non corrisponda ai file modificati. | Informativa | **Corretto.** `controlla` rigenera il sito in una cartella temporanea e lo confronta byte per byte con `sito/`. Esegui `controlla` prima di inviare le modifiche a Cloudflare. |
 
 **Content-Security-Policy della pagina.** Viene calcolata da `genera` a ogni esecuzione e non si scrive a mano:
 
@@ -86,9 +86,9 @@ base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-request
 - `script-src` e `style-src` contengono l'impronta sha256 dell'unico script e dell'unico stile della pagina: qualsiasi altro script o stile, anche inserito di nascosto, viene bloccato. L'impronta cambia a ogni modifica di stile o animazioni e `genera` la ricalcola.
 - `img-src data:` e `font-src data:`: immagini e caratteri funzionano solo se incorporati nella pagina; nessun altro server può essere contattato (`default-src 'none'` blocca anche le connessioni).
 - Il blocco di dati strutturati per Google (`application/ld+json`) non è uno script eseguibile e resta com'è.
-- La stessa regola è nel `<meta http-equiv="Content-Security-Policy">` di `sito/index.html`, che funziona anche sugli hosting senza header (es. GitHub Pages), e negli header HTTP, dove si aggiunge `frame-ancestors 'none'` (i browser non la accettano dentro la pagina).
+- La stessa regola è nel `<meta http-equiv="Content-Security-Policy">` di `sito/index.html`, che funziona anche sugli hosting senza header, e negli header HTTP, dove si aggiunge `frame-ancestors 'none'` (i browser non la accettano dentro la pagina).
 
-**Header di sicurezza consegnati** (identici in `_headers`, `vercel.json` e `.htaccess`):
+**Header di sicurezza consegnati** (identici in `_headers` e `.htaccess`):
 
 | Header | Valore | A cosa serve |
 |---|---|---|
@@ -100,7 +100,7 @@ base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-request
 | X-Frame-Options | `DENY` | Impedisce l'inserimento del sito in pagine altrui, anche sui browser meno recenti. |
 | Cross-Origin-Opener-Policy | `same-origin` | Isola la pagina dalle finestre di altri siti. |
 
-**Redirect consegnati** (in `_redirects`, `vercel.json` e `.htaccess`): `/storia/` → `/#storia`, `/metodo/` → `/#metodo`, `/olio/` → `/#olio`, `/privacy/` → `/#privacy`, tutti permanenti (301), anche senza barra finale.
+**Redirect consegnati** (in `_redirects` e `.htaccess`): `/storia/` → `/#storia`, `/metodo/` → `/#metodo`, `/olio/` → `/#olio`, `/privacy/` → `/#privacy`, tutti permanenti (301), anche senza barra finale.
 
 **Esito delle prove nel browser** con queste impostazioni, alle 2 larghezze, con e senza «riduci movimento», servita e aperta da file:
 
@@ -131,9 +131,9 @@ base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-request
 
 ## 5. Rischi residui
 
-1. **Il sito non va pubblicato senza compilare i segnaposto.** Se si pubblica senza compilare informativa e note legali, il sito resta senza gli elementi informativi obbligatori. `python3 scripts/sito.py controlla` blocca se rimane un `[DA COMPILARE` o il dominio di prova, e il workflow di GitHub Pages non pubblica in quel caso.
+1. **Il sito non va pubblicato senza compilare i segnaposto.** Se si pubblica senza compilare informativa e note legali, il sito resta senza gli elementi informativi obbligatori. `python3 scripts/sito.py controlla` blocca se rimane un `[DA COMPILARE` o il dominio di prova.
 2. **`sito/` modificata a mano o non rigenerata.** Le modifiche vanno fatte solo in `sorgenti/`, seguite da `genera`. `controlla` segnala ogni differenza, ma chi carica i file senza lanciarlo può pubblicare una versione vecchia.
-3. **Hosting senza header.** Su hosting che non permettono di impostare header, come GitHub Pages, resta attiva solo la CSP dentro la pagina. Mancano HSTS, la protezione contro l'inserimento in pagine altrui e i redirect dai vecchi indirizzi. Rischio basso, perché il sito non ha azioni da far compiere al visitatore.
+3. **Hosting senza header.** Su hosting che non permettono di impostare header, resta attiva solo la CSP dentro la pagina. Mancano HSTS, la protezione contro l'inserimento in pagine altrui e i redirect dai vecchi indirizzi. Rischio basso, perché il sito non ha azioni da far compiere al visitatore.
 4. **HSTS con `includeSubDomains`.** Dopo la prima visita, i browser rifiutano per un anno i sottodomini senza HTTPS. Va valutato prima di pubblicare (guida, punto 3.7).
 5. **`.htaccess` non provato su un server reale.** Se l'hosting risponde «500», va disattivata la riga `Options -Indexes` nel programma che genera il file (guida, punto 3.5). Il redirect a HTTPS è disattivato di proposito: va attivato solo se l'hosting non lo fa già.
 6. **Redirect dai vecchi indirizzi non provati sugli hosting reali.** Vanno controllati dopo la prima pubblicazione (guida, punto 4.2).

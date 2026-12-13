@@ -16,7 +16,7 @@ Il sito è **una pagina unica** che si legge scorrendo, divisa in sezioni: apert
 - come pubblicarlo sui servizi più comuni;
 - cosa controllare dopo la pubblicazione e come modificarlo in futuro.
 
-Prima di pubblicare, verifica i dati dell'attività, l'informativa e l'indirizzo pubblico. Il progetto usa ancora l'indirizzo di GitHub Pages nei metadati, nella sitemap e nell'informativa.
+Prima di pubblicare, verifica i dati dell'attività, l'informativa e l'indirizzo pubblico. L'indirizzo definitivo del progetto è https://oasiviola.com/.
 
 ## Pubblicare su Cloudflare Workers da GitHub
 
@@ -37,22 +37,22 @@ Il file [wrangler.jsonc](wrangler.jsonc) configura il Worker `oasi-viola` per se
    | Protect with Cloudflare Access | Per il sito pubblico lascia disattivato, oppure limita la protezione alle sole anteprime. |
    | API token | Lascia che Cloudflare lo crei. Se chiede un nome, usa `oasi-viola-deploy`. Il token rimane su Cloudflare. |
 
-4. Avvia il deploy. Al termine apri l'indirizzo `workers.dev` mostrato da Cloudflare. Se usi un dominio tuo, collegalo dal progetto e usa quello come indirizzo definitivo.
-5. Nelle sorgenti, sostituisci per intero `https://lizco197.github.io/oasi-viola` con il nuovo indirizzo senza barra finale in `sorgenti/index.html`, `sorgenti/robots.txt` e `sorgenti/sitemap.xml`. In questa migrazione va rimosso anche il percorso `/oasi-viola` del vecchio indirizzo. Aggiorna i riferimenti all'hosting nell'informativa e fai validare il testo.
-6. Esegui `py scripts/sito.py genera` e `py scripts/sito.py controlla` su Windows, oppure usa `python3` al posto di `py`. Carica su GitHub le sorgenti aggiornate insieme a `sito/`. Cloudflare pubblica la nuova versione quando arriva su `main`.
-7. Sul sito pubblicato verifica che la home si apra, che `/storia/` reindirizzi a `/#storia`, che il link Privacy apra l'informativa e che la risposta della home includa l'header `Content-Security-Policy`.
+4. Aggiungi **oasiviola.com** allo stesso account Cloudflare del Worker e copia i nameserver assegnati. Dopo l'attivazione del dominio su Aruba, imposta quei nameserver da **Gestione DNS e Name Server**. Se usi posta sul dominio, controlla prima che i relativi record siano presenti anche su Cloudflare. [Configurazione DNS di Cloudflare](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/) · [Cambio nameserver su Aruba](https://guide.aruba.it/hosting-e-domini/gestione-dns/gestione-name-server-e-record/gestire-name-server)
+5. Quando la zona **oasiviola.com** risulta **Active** in Cloudflare, carica su GitHub le modifiche a `wrangler.jsonc`, `sorgenti/` e `sito/`. Il deploy da `main` collega il dominio dichiarato in `wrangler.jsonc` al Worker. L'indirizzo `workers.dev` resta disponibile durante il passaggio. [Domini personalizzati di Workers](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+6. Su `https://oasiviola.com/` verifica che si aprano la home, l'informativa e `/sitemap.xml`, che `/storia/` porti a `/#storia` e che la home includa l'header `Content-Security-Policy`.
+7. Nel pannello Stripe Live aggiorna l'indirizzo del sito e dell'informativa pubblica (`https://oasiviola.com/#privacy`). Se usi il ritorno automatico dopo il pagamento, aggiorna **After payment** a `https://oasiviola.com/#olio`. Verifica il dominio in Search Console e invia `sitemap.xml`. [Ritorno dopo il pagamento](https://docs.stripe.com/payment-links/post-payment) · [Sitemap in Search Console](https://support.google.com/webmasters/answer/7451001)
 
 Per verificare Wrangler dal terminale senza effettuare un deploy, esegui `npx wrangler deploy --dry-run` dalla radice del progetto. [Configurazione Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Hosting di file statici](https://developers.cloudflare.com/workers/static-assets/binding/)
 
 ### Collegare Stripe Payment Links
 
-Per attivare i pulsanti di acquisto servono i link pubblici di Stripe, uno per l'olio da 10 ml e uno per l'idrolato.
+I pulsanti **Acquista** nella testata e nella sezione `#olio` collegano l'olio da 10 ml al checkout Stripe in modalità operativa. L'idrolato si presenta nella stessa sezione con il contatto Instagram.
 
-1. Nel pannello Stripe, apri **Payment Links** e crea un link di prova per ciascun prodotto con il prezzo approvato. Imposta la quantità selezionabile e, se spedisci, i paesi ammessi e le tariffe di spedizione. [Creare un link](https://docs.stripe.com/payment-links/create) · [Opzioni del checkout](https://docs.stripe.com/payment-links/customize)
-2. Collega i due indirizzi ai pulsanti nella sezione `#olio` di `sorgenti/index.html` come normali link HTML. Il checkout si apre sul sito di Stripe. Prima di pubblicare, fai approvare i testi dei pulsanti e l'aggiornamento dell'informativa sui dati di acquisto.
-3. Verifica in modalità di prova che ogni pulsante apra il prodotto giusto, che quantità, totale e spedizione corrispondano alla configurazione e che il pagamento di prova compaia nel pannello Stripe.
-4. Quando il checkout è pronto, crea i link in modalità operativa e sostituisci quelli di prova nelle sorgenti. Rigenera e controlla `sito/`, poi carica entrambi su GitHub.
-
+1. In Stripe, apri il link dell'olio in **Payment Links → ⋯ → Edit**. In **Options**, abilita **Collect customer addresses → Billing and shipping addresses**. Scegli i paesi in cui spedisci e aggiungi l'eventuale tariffa. [Indirizzi e spedizione](https://docs.stripe.com/payment-links/customize#collect-customer-addresses-and-phone-numbers)
+2. **Acquista** apre Stripe in una nuova scheda. Se vuoi anche un ritorno automatico dopo il pagamento, nella scheda **After payment** imposta il reindirizzamento all'indirizzo pubblico del sito con `#olio`. [Conferma e reindirizzamento](https://docs.stripe.com/payment-links/post-payment)
+3. Apri `sito/index.html` o avvia `py scripts/sito.py anteprima` e vai a `http://localhost:8000/#olio`. Verifica prodotto, prezzo, quantità e spedizione sul checkout che si apre. Per simulare un pagamento, apri invece il link dell'olio nella sandbox e usa la carta di prova **4242 4242 4242 4242**, una scadenza futura e un CVC di tre cifre. Controlla che il pagamento simulato compaia nel pannello Stripe in modalità Test. [Test Stripe](https://docs.stripe.com/testing)
+4. In modalità Test Stripe non invia automaticamente la ricevuta al cliente. Per i pagamenti reali abilita **Settings → Business → Customer emails → Successful payments**. [Ricevute Stripe](https://docs.stripe.com/receipts#automatic)
+5. Prima della pubblicazione, fai approvare l'informativa sui dati di acquisto. Se il link operativo cambia, aggiorna entrambi i pulsanti in `sorgenti/index.html`, mantieni `?locale=it` e poi esegui `genera` e `controlla`. [Payment Links](https://docs.stripe.com/payment-links/create)
 
 ## Come è fatto
 
@@ -61,7 +61,7 @@ Il sito esiste in due forme:
 - **`sorgenti/`**: i file **da modificare**, normali e leggibili (pagina, foglio di stile, animazioni, caratteri, foto).
 - **`sito/`**: la cartella **da pubblicare**. Non si modifica a mano: la crea il programma `scripts/sito.py` partendo da `sorgenti/`.
 
-Dentro `sito/` c'è un solo **`index.html` che contiene tutto**: testi, stile, carattere tipografico, animazioni e foto. Si può aprire con un **doppio clic** per vederlo sul computer, oppure mandarlo alla titolare perché lo apra dal telefono. Accanto ci sono solo file per i motori di ricerca (`robots.txt`, `sitemap.xml`), per le anteprime sui social (`og-image.jpg`), l'icona (`favicon.svg`) e le impostazioni di sicurezza per i vari hosting (`_headers`, `_redirects`, `vercel.json`, `.htaccess`).
+Dentro `sito/` c'è un solo **`index.html` che contiene tutto**: testi, stile, carattere tipografico, animazioni e foto. Si può aprire con un **doppio clic** per vederlo sul computer, oppure mandarlo alla titolare perché lo apra dal telefono. Accanto ci sono solo file per i motori di ricerca (`robots.txt`, `sitemap.xml`), per le anteprime sui social (`og-image.jpg`), l'icona (`favicon.svg`) e le impostazioni di sicurezza per i vari hosting (`_headers`, `_redirects`, `.htaccess`).
 
 **Dopo ogni modifica alle sorgenti va rilanciato `genera`**, altrimenti `sito/` resta alla versione precedente.
 
@@ -87,7 +87,6 @@ THIRD-PARTY-NOTICES.md            licenze dei componenti di terze parti
 wrangler.jsonc                    configurazione Cloudflare Workers per pubblicare sito/
 AGENTS.md, CLAUDE.md              regole per chi modifica il sito con un assistente AI
 .gitignore, .gitattributes        impostazioni per Git (servono se il pacchetto va su Git)
-.github/workflows/                pubblicazione su GitHub Pages (si avvia a mano)
 
 sorgenti/                         <- I FILE DA MODIFICARE
   index.html                      la pagina, con tutti i testi e l'informativa privacy
@@ -101,7 +100,7 @@ sorgenti/                         <- I FILE DA MODIFICARE
 sito/                             <- L'UNICA CARTELLA DA PUBBLICARE (generata, non modificarla a mano)
   index.html                      tutto il sito in un file
   og-image.jpg favicon.svg robots.txt sitemap.xml
-  _headers _redirects vercel.json .htaccess   impostazioni di sicurezza e redirect per i diversi hosting
+  _headers _redirects .htaccess   impostazioni di sicurezza e redirect per i diversi hosting
 
 scripts/
   sito.py                         genera, dominio, controlla, anteprima

@@ -1,8 +1,8 @@
-# Header HTTP per Cloudflare Pages e Netlify.
+# Header HTTP per Cloudflare e Netlify.
 # File GENERATO da scripts/sito.py: non modificarlo a mano, si riscrive a ogni "genera".
-# Gli stessi header sono in vercel.json e .htaccess.
+# Gli stessi header sono in .htaccess.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-8gMe36BqygRo6cU5q/hV4hKqst4Z12sgFYLR4iwx4CU='; style-src 'sha256-49eV+hWxnku/vLuhGrPREqR0hXRhwfd8mxK/VcIyhDI='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-i5opLPPECSbreDnln77jqoGz8YQ7h8JnT4F9fOtOXzc='; style-src 'sha256-s91RMPn+ltT3UXob+Mmhr5+ElfBzrQPQ0dhnyM53qGE='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

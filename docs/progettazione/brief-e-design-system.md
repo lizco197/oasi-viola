@@ -115,7 +115,7 @@ Miglioria consigliata (non ancora applicata, cambia leggermente la resa): fondo 
 - **Gerarchia:** un solo h1 (hero); h2 per Chi sono, ogni sezione con id e il contatto; h3 per blocchi, passi e capitoli dell'informativa; h4 solo nell'informativa.
 - **Wordmark:** Fraunces corsivo 500, 26px, colore ink (è testo: il logo vettoriale non esiste ancora).
 - **Citazioni:** Fraunces corsivo 300, `clamp(1.7rem, 4.4vw, 3.2rem)`, interlinea 1.25, max 24ch.
-- **Wordmark gigante** "oasiviola": corsivo 400, `clamp(150px, 24vw, 360px)`, lavanda-chiara, tagliato ai bordi.
+- **Wordmark gigante** "oasiviola": corsivo 400, `clamp(34px, 19vw, 260px)`, lavanda-chiara, centrato nella fascia.
 - **Eyebrow:** 12px maiuscolo, spaziatura .22em, peso 600, lavanda-testo (in hero: ink al 75%; su bande scure: lavanda-chiara).
 - Altri: navigazione 14px / .06em; bottoni 14px, 600, .04em; `dt` 11px maiuscolo .16em; footer 13px (riga legale 12px); testo dei passi 15px muted; «Torna al sito» 14px / .06em.
 
@@ -131,7 +131,7 @@ Miglioria consigliata (non ancora applicata, cambia leggermente la resa): fondo 
 - Superfici piatte: niente ombre, niente angoli arrotondati tranne le foto circolari (`img.circle`). Unici gradienti: hero, velo, fascia del campo.
 
 ### Componenti (classi CSS in `sorgenti/index.html`)
-- **Testata:** `.site-header` dentro la hero (non fissa), con `.wordmark` (→ `#top`), `.site-nav` (`aria-label="Navigazione principale"`, ancore `#storia` `#metodo` `#olio`, sottolineatura animata) e `.btn-ig`.
+- **Testata:** `.site-header` dentro la hero (non fissa), con `.wordmark` (→ `#top`), `.site-nav` (`aria-label="Navigazione principale"`, ancore `#storia` `#metodo` `#olio`, sottolineatura animata) e `.header-actions` con i link Instagram e Acquista impilati.
 - **Bottoni:** `.btn-ig` (altezza minima 44px), varianti `.ghost`, `.magnetic`, `.sticky-ig` (fisso in basso a destra, solo sotto 720px; nel file sta subito dopo la hero, così sul telefono compare presto).
 - **Hero:** `.hero#top` > `.hero-veil` + testata + `.hero-inner` (eyebrow, `h1#headline` con `aria-label` e parole già divise in `span.w-mask > span.w`, `.sub`, invito; gli elementi animati hanno `data-hero="1|2|3"`) + `.hero-media` > `img.hero-photo` (un solo file WebP 1440×1083, `fetchpriority="high"`, `object-position: center 60%`). Nel file la foto viene dopo i testi, così titolo e testi compaiono senza aspettarla; sotto i testi la tengono gli `z-index` (foto 0, velo 1, testi 3). `.hero-media` riceve la parallasse (GSAP), la foto lo zoom d'ingresso (CSS): sono due elementi distinti perché le due trasformazioni non si sovrascrivano.
 - **Capitoli:** `section.capitolo#… [aria-labelledby]` > `header.section-head` > `.wrap.inner` (eyebrow + `h2` con id), poi blocchi `.blocco`.
@@ -158,7 +158,7 @@ Miglioria consigliata (non ancora applicata, cambia leggermente la resa): fondo 
 - **Comparse allo scroll:** `.reveal` su di 34px, 1s, all'84%; `.reveal-scale` da .86, 1.1s; `.wipe` `clip-path` dall'alto, 1.2s, `power4.inOut`, all'82%; `.step` da sinistra di 28px, .9s. Si anima `opacity`, non `autoAlpha`: con `visibility: hidden` gli elementi non ancora comparsi uscirebbero dall'albero di accessibilità e dall'ordine del tasto Tab. Se un elemento riceve il focus prima di comparire, la sua comparsa va subito alla fine (`focusin`).
 - **Regola anti-sfarfallio:** le animazioni "from" (comparse, citazioni, crescita steli) si applicano solo agli elementi ancora sotto la finestra all'avvio dello script. Se la pagina si apre su un'ancora (`#olio`, `#privacy`…) conta anche la finestra dell'ancora.
 - **Citazioni** (tutte le `blockquote.quote`): accese parola per parola (opacità .14→1) tra il 78% e il 30% della finestra.
-- **Nastro:** contenuto duplicato con `cloneNode` che scorre del 50% in 26s, lineare. **Wordmark gigante:** da -54% a -46% con lo scroll.
+- **Nastro:** contenuto duplicato con `cloneNode` che scorre del 50% in 26s, lineare. **Wordmark gigante:** fino a 8 px verso destra con lo scroll.
 - **Bottoni magnetici:** seguono il mouse fino a 8px, ritorno `elastic.out(1, .4)`.
 - A fine inizializzazione: `performance.mark('oasi-anim-ready')`, utile per i test automatici.
 - Transizioni CSS: sottolineatura navigazione .35s `cubic-bezier(.22, 1, .36, 1)`; colore bottoni .3s.
@@ -183,9 +183,8 @@ sorgenti/                 ← si modifica qui
   og-image.jpg  favicon.svg  robots.txt  sitemap.xml
 sito/                     ← generata, SOLO questa cartella va pubblicata
   index.html  og-image.jpg  favicon.svg  robots.txt  sitemap.xml
-  _headers  _redirects  vercel.json  .htaccess
+  _headers  _redirects   .htaccess
 scripts/sito.py           ← genera | dominio | controlla | anteprima
-.github/workflows/pubblica-github-pages.yml
 docs/progettazione/       ← questo kit
 README.md  GUIDA-MESSA-IN-PRODUZIONE.md  AGENTS.md  CLAUDE.md  THIRD-PARTY-NOTICES.md
 ```
@@ -198,7 +197,7 @@ Solo libreria standard di Python 3.8+. Partendo da `sorgenti/index.html`:
 3. I tre `<script src>` (GSAP, ScrollTrigger, `site.js`) diventano **un solo `<script>` inline** alla fine del body, nell'ordine originale, con le intestazioni di licenza intatte.
 4. `src` di `<img>` e favicon diventano data URI.
 5. Il meta CSP delle sorgenti (a `'self'`) viene sostituito dalla CSP a hash (sotto). Il JSON-LD resta com'è.
-6. Accanto a `index.html` vengono copiati `og-image.jpg`, `favicon.svg`, `robots.txt`, `sitemap.xml` e scritti `_headers`, `_redirects`, `vercel.json`, `.htaccess`, tutti da un unico elenco di header (`HEADER_FISSI`) e di redirect (`REDIRECT`).
+6. Accanto a `index.html` vengono copiati `og-image.jpg`, `favicon.svg`, `robots.txt`, `sitemap.xml` e scritti `_headers`, `_redirects`, `.htaccess`, tutti da un unico elenco di header (`HEADER_FISSI`) e di redirect (`REDIRECT`).
 7. Ordine nel file: head con CSS e caratteri → hero (testi, poi foto) → bottone Instagram fisso → contenuti → footer → informativa → script.
 8. Uscita **deterministica** (stesse sorgenti → stessi byte). I file in `sito/` che non vengono più generati sono tolti, quelli nascosti (`.git`, `.well-known`, `.DS_Store`) lasciati stare.
 9. `genera` si ferma con un errore, senza toccare `sito/`, se trova risorse esterne, `<script>` o `<style>` inline, `<link>` di tipo sconosciuto, `<script`/`</script`/`<!--` nei file JS, `</style` o `@import` nel CSS, file mancanti. A fine lavoro stampa i pesi e il budget delle foto.
@@ -208,7 +207,7 @@ Solo libreria standard di Python 3.8+. Partendo da `sorgenti/index.html`:
 ### Sicurezza
 - **CSP del file unico** (meta, senza `frame-ancestors`): `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests`. Gli hash si ricalcolano a ogni `genera`. Negli header la stessa CSP più `frame-ancestors 'none'`, con HSTS (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microfono, geolocalizzazione, pagamenti, USB, topics disattivati), `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`. **Non si scrivono a mano:** vanno cambiati in `scripts/sito.py` (`csp_per_meta`, `HEADER_FISSI`).
 - Conseguenza della CSP: **niente attributi `style="..."`, niente `<script>` o `<style>` inline nelle sorgenti, niente gestori `on…=` né `javascript:`**. Il JSON-LD (`type="application/ld+json"`) è un blocco dati ed è ammesso.
-- **Redirect 301** dai vecchi indirizzi: `/storia/` → `/#storia`, `/metodo/` → `/#metodo`, `/olio/` → `/#olio`, `/privacy/` → `/#privacy` (in `_redirects`, `vercel.json`, `.htaccess`; non su GitHub Pages).
+- **Redirect 301** dai vecchi indirizzi: `/storia/` → `/#storia`, `/metodo/` → `/#metodo`, `/olio/` → `/#olio`, `/privacy/` → `/#privacy` (in `_redirects`, `.htaccess`).
 - **Privacy:** il sito non usa cookie né storage, non ha form, non carica risorse di terzi. Restano i log tecnici dell'hosting (IP, user-agent), descritti nell'informativa `#privacy`. Nessun banner cookie necessario finché resta così.
 - I dati legali (titolare, P.IVA, contatti per la privacy, hosting) sono 30 segnaposto `[DA COMPILARE: ...]` in `sorgenti/index.html`: `controlla` impedisce di pubblicare finché ne resta uno.
 

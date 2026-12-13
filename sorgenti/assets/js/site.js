@@ -210,9 +210,10 @@
   }
 
   /* ---------- wordmark gigante ---------- */
-  if (document.getElementById('giant')) {
-    gsap.fromTo('#giant', { xPercent: -54 }, {
-      xPercent: -46, ease: 'none',
+  const giant = document.getElementById('giant');
+  if (giant) {
+    gsap.to(giant, {
+      x: 8, ease: 'none',
       scrollTrigger: { trigger: '.giant-wrap', start: 'top bottom', end: 'bottom top', scrub: true },
     });
   }
