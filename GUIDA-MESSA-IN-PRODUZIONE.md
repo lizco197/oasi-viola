@@ -610,7 +610,6 @@ Chiedi sempre all'assistente di elencare i file che ha modificato. Prima di pubb
    - Per un'attività che gestisce ordini con continuità può essere opportuno tenere un semplice **registro dei trattamenti**, anche su un foglio di calcolo: **da verificare con il consulente.**
 4. **Vendite tramite messaggi Instagram.** Gli ordini via messaggio con spedizione sono in genere **contratti a distanza** con consumatori (Codice del Consumo). Possono richiedere informazioni prima dell'ordine e una conferma scritta: identità, prezzo totale con spedizione, pagamento, consegna, diritto di recesso, garanzia.
    - Conviene preparare un messaggio standard da incollare in chat, **con l'aiuto del consulente.**
-   - Da valutare con il consulente anche la dicitura «prezzo su richiesta» presente sul sito.
    - In chat chiedi solo i dati necessari a spedizione e fattura, mai informazioni sulla salute.
 5. **Regime del prodotto ed etichetta.** Gli obblighi cambiano molto a seconda dell'uso dichiarato.
    - Un olio essenziale proposto **per l'uso sulla pelle** può rientrare nella disciplina dei **cosmetici**: persona responsabile, valutazione di sicurezza, notifica, etichetta con ingredienti e allergeni.

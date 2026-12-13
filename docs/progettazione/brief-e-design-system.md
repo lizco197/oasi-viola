@@ -13,7 +13,7 @@ Chi visita deve percepire pace, autenticità, artigianalità e una persona reale
 ### Vincoli
 - **Nessun claim terapeutico o salutistico.** Si parla solo di qualità della produzione, artigianalità ed esperienza sensoriale. Nella sezione L'olio resta il disclaimer: «Prodotto artigianale per la profumazione e il benessere quotidiano. Nessuna finalità terapeutica.»
 - Tono mai commerciale né aggressivo. Navigazione semplicissima: **una sola pagina** che si legge scorrendo, con un menu di ancore.
-- **Niente prezzi** ("su richiesta, via Instagram"). **Niente telefono né email** come canali di contatto (unica eccezione: l'email obbligatoria nella riga legale del footer e nell'informativa privacy, da non togliere).
+- **Solo prezzi e tariffe confermati dalla titolare.** **Niente telefono né email** come canali di contatto (unica eccezione: l'email obbligatoria nella riga legale del footer e nell'informativa privacy, da non togliere).
 - **Nessuna quantità annua prodotta** (tolta su richiesta della titolare): solo "piccoli lotti", "produzione limitata".
 - Da smartphone il bottone Instagram è sempre visibile (bottone fisso in basso a destra).
 - Poche foto, centrali e leggere. Gallery, video e quotidianità restano su Instagram.
@@ -30,7 +30,7 @@ Dall'alto in basso, in `sorgenti/index.html`:
 4. **Citazione** «La qualità viene prima della quantità. Ogni pianta ha il suo tempo.»
 5. **La mia storia** (`#storia`) — «È cominciato tutto da un campo.»: racconto in prima persona con la foto della casetta, poi la foto circolare della cesta con «Dietro ogni boccetta c'è una persona.»; citazione «Non volevo produrre tanto. Volevo produrre bene.» Quanto raccontare della vita personale lo decide solo la titolare.
 6. **Come coltivo e distillo** (`#metodo`) — «Quattro gesti, un anno di pazienza.»: 4 passi: (1) coltivo rispettando i cicli, 100–200 piantine seguite personalmente; (2) raccolgo a mano, al mattino; (3) distillo in corrente di vapore, lentamente, fino a sei ore; (4) imbottiglio in piccoli lotti, boccette da 10 ml confezionate a mano. Poi la citazione sulla trasparenza.
-7. **L'olio** (`#olio`) — «Olio essenziale di lavanda.»: frase sui 10 ml con la foto della scatola; scheda 10 ml (Pianta: Lavanda Angustifoglia e Boscomare, **in tondo**, non in corsivo; Metodo: distillazione lenta in corrente di vapore, fino a circa 6 ore; Lotto: produzione annuale limitata; Prezzo: su richiesta) con disclaimer e inviti «Ordina su Instagram» / «Come lo produco» (→ `#metodo`); blocco «Idrolato di lavanda» (flacone spray, dalla stessa distillazione, «Chiedimi la disponibilità»); citazione «Dieci millilitri, un anno di lavoro. È questa la misura.»
+7. **L'olio** (`#olio`) — «Olio essenziale di lavanda.»: frase sui 10 ml con la foto della scatola; scheda 10 ml (Pianta: Lavanda Angustifoglia e Boscomare, **in tondo**, non in corsivo; Metodo: distillazione lenta in corrente di vapore, fino a circa 6 ore; Lotto: produzione annuale limitata; Prezzo e spedizione indicati nella scheda) con disclaimer e inviti «Ordina su Instagram» / «Come lo produco» (→ `#metodo`); blocco «Idrolato di lavanda» (flacone spray, dalla stessa distillazione, «Chiedimi la disponibilità»); citazione «Dieci millilitri, un anno di lavoro. È questa la misura.»
 8. **Contatto** (`#contatto`) — «Mi trovi su Instagram.», una sola volta.
 9. **Fascia con campo di lavanda animato**, **wordmark gigante** «oasiviola» e **footer** (descrizione, link Instagram, credito di realizzazione, riga legale con link Privacy).
 10. **Informativa privacy** (`#privacy`, art. 13 GDPR) — nascosta, compare solo quando l'indirizzo finisce con `#privacy` (link nel footer); «← Torna al sito» porta a `#top` e la richiude.
@@ -143,7 +143,7 @@ Miglioria consigliata (non ancora applicata, cambia leggermente la resa): fondo 
 - **Campo e wordmark:** `.field-band` > `svg#field` (decorativo, `aria-hidden`) e `.giant-wrap` > `.giant#giant`.
 - **Footer:** `.site-footer .cols`, `.footer-legal` (riga legale e link `#privacy`). I link del footer e le voci del menu hanno un'area cliccabile di 44px ottenuta con padding e margini negativi: l'impaginazione è la stessa di prima.
 - **Informativa:** `section.capitolo.informativa#privacy` (`display: none`, `:target` → `block`), `.torna` (link a `#top`, target 44px, in alto e in fondo), `.legal` con `.updated`, `.summary`, `.table-wrap`; `.legal` ha `overflow-wrap: break-word` (un indirizzo lungo va a capo invece di allargare la pagina). In stampa, con `#privacy` aperto, si stampa solo l'informativa (`body:has(#privacy:target) > :not(#privacy)` nascosti).
-- **Dati strutturati:** un JSON-LD con `@graph`: `LocalBusiness` (`@id …/#oasi-viola`, `sameAs` Instagram, senza indirizzo) e `Product` (`@id …/#prodotto-olio`, `url …/#olio`, senza prezzo).
+- **Dati strutturati:** un JSON-LD con `@graph`: `LocalBusiness` (`@id …/#oasi-viola`, `sameAs` Instagram, senza indirizzo) e `Product` (`@id …/#prodotto-olio`, `url …/#olio`, con `Offer` per il prezzo dell'olio).
 - Testata, footer e bottone fisso compaiono **una volta sola**.
 
 ### Animazioni

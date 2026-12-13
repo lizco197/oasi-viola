@@ -150,5 +150,4 @@ Non si vedono nella pagina, ma compaiono nei risultati di Google e nelle antepri
   - [ ] lascio così  [ ] cambio in: ……
 - **"100% puro"** (descrizione del prodotto per i motori di ricerca, vedi "Titoli e descrizioni per Google"): testo invariato. Conviene tenerlo solo se un'analisi di laboratorio lo dimostra (vedi la guida, punto 7).
   - [ ] lascio così  [ ] lo tolgo
-- **Scheda del prodotto per Google** (dati strutturati, non visibili nella pagina): oggi descrive l'olio senza prezzo, perché il prezzo è "su richiesta". Google mostra i risultati "arricchiti" dei prodotti (con stelline, prezzo, disponibilità) solo se ci sono prezzo, recensioni o valutazioni: senza, la scheda non dà quei risultati e in Google Search Console può comparire come elemento da completare. Non è un errore del sito. Si può lasciarla così, consapevolmente, oppure toglierla e tenere solo la descrizione dell'attività.
-  - [ ] la lascio  [ ] la tolgo
+- **Scheda dell'olio e dati prodotto per Google.** Il prezzo «su richiesta, via Instagram» è stato sostituito con 25 € per il flacone da 10 ml e 5 € per la spedizione. I dati strutturati riportano il prezzo del flacone.

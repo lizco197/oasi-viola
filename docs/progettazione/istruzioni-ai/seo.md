@@ -23,8 +23,7 @@ Dati strutturati (un solo JSON-LD con @graph in <script type="application/ld+jso
 script inline ammesso nelle sorgenti; il generatore lo lascia com'è):
 - LocalBusiness (@id .../#oasi-viola): name, alternateName, description, url, image, sameAs
   Instagram; nessun indirizzo se la titolare non lo vuole pubblico;
-- Product (@id .../#prodotto-olio, url .../#olio): senza offers/prezzo; si può valutare un
-  secondo Product per l'idrolato;
+- Product (@id .../#prodotto-olio, url .../#olio): l'Offer indica il prezzo dell'olio in EUR, in accordo con la scheda visibile e il checkout;
 - niente proprietà con dati non confermati.
 
 Dominio: finché non è scelto, gli URL assoluti usano https://il-tuo-dominio.example. Si sostituisce

@@ -24,7 +24,7 @@ Vietato:
 Dati che puoi usare (gli unici confermati): 100-200 piante; raccolta a mano nelle prime ore del
 mattino; distillazione in corrente di vapore fino a circa 6 ore; boccette da 10 ml; piccoli lotti,
 produzione annuale limitata; idrolato dalla stessa distillazione; varietà "Lavanda Angustifoglia
-e Boscomare" (in tondo, non in corsivo). Prezzo: "su richiesta, via Instagram".
+e Boscomare" (in tondo, non in corsivo). Prezzo e spedizione sono indicati nella scheda dell'olio con gli importi approvati dalla titolare.
 
 Naming: "Oasi Viola" (principale), "Il Lavandeto di Silvia" (secondario). Slogan: «Essenza di
 natura». Handle sempre @oasi.viola, con il punto.

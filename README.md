@@ -46,7 +46,7 @@ Per verificare Wrangler dal terminale senza effettuare un deploy, esegui `npx wr
 
 ### Collegare Stripe Payment Links
 
-I pulsanti **Acquista** nella testata e nella sezione `#olio` collegano l'olio da 10 ml al checkout Stripe in modalità operativa. L'idrolato si presenta nella stessa sezione con il contatto Instagram.
+I pulsanti **Acquista** nella testata e nella sezione `#olio` collegano l'olio da 10 ml al checkout Stripe in modalità operativa. L'idrolato si presenta nella stessa sezione con il contatto Instagram. Se cambia il prezzo dell'olio o la tariffa di spedizione, aggiorna Stripe e la scheda visibile in `sorgenti/index.html`. Quando cambia il prezzo dell'olio, aggiorna anche `offers.price` nei dati per Google.
 
 1. In Stripe, apri il link dell'olio in **Payment Links → ⋯ → Edit**. In **Options**, abilita **Collect customer addresses → Billing and shipping addresses**. Scegli i paesi in cui spedisci e aggiungi l'eventuale tariffa. [Indirizzi e spedizione](https://docs.stripe.com/payment-links/customize#collect-customer-addresses-and-phone-numbers)
 2. **Acquista** apre Stripe in una nuova scheda. Se vuoi anche un ritorno automatico dopo il pagamento, nella scheda **After payment** imposta il reindirizzamento all'indirizzo pubblico del sito con `#olio`. [Conferma e reindirizzamento](https://docs.stripe.com/payment-links/post-payment)
