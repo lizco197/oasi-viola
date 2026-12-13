@@ -16,7 +16,43 @@ Il sito è **una pagina unica** che si legge scorrendo, divisa in sezioni: apert
 - come pubblicarlo sui servizi più comuni;
 - cosa controllare dopo la pubblicazione e come modificarlo in futuro.
 
-Il sito non va pubblicato così com'è: contiene dei **segnaposto** da compilare, marcati con `[DA COMPILARE: ...]`, e un **dominio di prova**, `https://il-tuo-dominio.example`. La guida spiega come sostituirli.
+Prima di pubblicare, verifica i dati dell'attività, l'informativa e l'indirizzo pubblico. Il progetto usa ancora l'indirizzo di GitHub Pages nei metadati, nella sitemap e nell'informativa.
+
+## Pubblicare su Cloudflare Workers da GitHub
+
+Il file [wrangler.jsonc](wrangler.jsonc) configura il Worker `oasi-viola` per servire i file statici già generati in `sito/`. Il progetto usa HTML, CSS e JavaScript e non richiede la creazione di un nuovo progetto con C3.
+
+1. Carica su GitHub `wrangler.jsonc` insieme al repository, inclusa la cartella `sito/`.
+2. Nel pannello Cloudflare apri **Workers & Pages → Create application**, scegli **Import a repository** e seleziona il repository di Oasi Viola.
+3. Imposta i campi della schermata di deploy.
+
+   | Campo | Valore |
+   |---|---|
+   | Worker name | `oasi-viola`. Se ne scegli un altro, cambia anche `name` in `wrangler.jsonc`. |
+   | Production branch | `main` |
+   | Build command | Lascia vuoto. `sito/` è già generata e salvata in Git. |
+   | Deploy command | `npx wrangler deploy` |
+   | Path | `/`, la radice del repository |
+   | Enable Preview builds | Puoi disattivarlo per il primo deploy. Con le anteprime disattivate, il campo Preview command non serve. |
+   | Protect with Cloudflare Access | Per il sito pubblico lascia disattivato, oppure limita la protezione alle sole anteprime. |
+   | API token | Lascia che Cloudflare lo crei. Se chiede un nome, usa `oasi-viola-deploy`. Il token rimane su Cloudflare. |
+
+4. Avvia il deploy. Al termine apri l'indirizzo `workers.dev` mostrato da Cloudflare. Se usi un dominio tuo, collegalo dal progetto e usa quello come indirizzo definitivo.
+5. Nelle sorgenti, sostituisci per intero `https://lizco197.github.io/oasi-viola` con il nuovo indirizzo senza barra finale in `sorgenti/index.html`, `sorgenti/robots.txt` e `sorgenti/sitemap.xml`. In questa migrazione va rimosso anche il percorso `/oasi-viola` del vecchio indirizzo. Aggiorna i riferimenti all'hosting nell'informativa e fai validare il testo.
+6. Esegui `py scripts/sito.py genera` e `py scripts/sito.py controlla` su Windows, oppure usa `python3` al posto di `py`. Carica su GitHub le sorgenti aggiornate insieme a `sito/`. Cloudflare pubblica la nuova versione quando arriva su `main`.
+7. Sul sito pubblicato verifica che la home si apra, che `/storia/` reindirizzi a `/#storia`, che il link Privacy apra l'informativa e che la risposta della home includa l'header `Content-Security-Policy`.
+
+Per verificare Wrangler dal terminale senza effettuare un deploy, esegui `npx wrangler deploy --dry-run` dalla radice del progetto. [Configurazione Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Hosting di file statici](https://developers.cloudflare.com/workers/static-assets/binding/)
+
+### Collegare Stripe Payment Links
+
+Per attivare i pulsanti di acquisto servono i link pubblici di Stripe, uno per l'olio da 10 ml e uno per l'idrolato.
+
+1. Nel pannello Stripe, apri **Payment Links** e crea un link di prova per ciascun prodotto con il prezzo approvato. Imposta la quantità selezionabile e, se spedisci, i paesi ammessi e le tariffe di spedizione. [Creare un link](https://docs.stripe.com/payment-links/create) · [Opzioni del checkout](https://docs.stripe.com/payment-links/customize)
+2. Collega i due indirizzi ai pulsanti nella sezione `#olio` di `sorgenti/index.html` come normali link HTML. Il checkout si apre sul sito di Stripe. Prima di pubblicare, fai approvare i testi dei pulsanti e l'aggiornamento dell'informativa sui dati di acquisto.
+3. Verifica in modalità di prova che ogni pulsante apra il prodotto giusto, che quantità, totale e spedizione corrispondano alla configurazione e che il pagamento di prova compaia nel pannello Stripe.
+4. Quando il checkout è pronto, crea i link in modalità operativa e sostituisci quelli di prova nelle sorgenti. Rigenera e controlla `sito/`, poi carica entrambi su GitHub.
+
 
 ## Come è fatto
 
@@ -48,6 +84,7 @@ Su Windows, al posto di `python3` di solito si scrive `py`.
 README.md                         questo file
 GUIDA-MESSA-IN-PRODUZIONE.md      la guida da seguire per pubblicare (inizia da qui)
 THIRD-PARTY-NOTICES.md            licenze dei componenti di terze parti
+wrangler.jsonc                    configurazione Cloudflare Workers per pubblicare sito/
 AGENTS.md, CLAUDE.md              regole per chi modifica il sito con un assistente AI
 .gitignore, .gitattributes        impostazioni per Git (servono se il pacchetto va su Git)
 .github/workflows/                pubblicazione su GitHub Pages (si avvia a mano)

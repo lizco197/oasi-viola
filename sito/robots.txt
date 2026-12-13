@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://lizco197.github.io/oasi-viola/sitemap.xml
+Sitemap: https://oasi-viola.lavandeto.workers.dev/sitemap.xml
