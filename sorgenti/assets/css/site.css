@@ -78,8 +78,9 @@ a:focus-visible { outline: 2px solid var(--lavanda-testo); outline-offset: 3px; 
   z-index: 5;
 }
 .wordmark { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 26px; color: var(--ink); text-decoration: none; }
-.site-header .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+.site-header .wordmark { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .header-actions { display: grid; gap: 8px; text-align: center; }
+.header-actions .btn-ig { white-space: nowrap; }
 .site-nav { display: flex; gap: 28px; font-size: 14px; letter-spacing: 0.06em; flex-wrap: wrap; }
 /* voci del menu: area cliccabile alta 44 px (bersagli touch) senza cambiare l'impaginazione:
    il padding in più è compensato da margini negativi e la riga sotto resta dov'era */
@@ -94,7 +95,11 @@ a:focus-visible { outline: 2px solid var(--lavanda-testo); outline-offset: 3px; 
 }
 .site-nav a:hover::after, .site-nav a:focus-visible::after { right: 3px; }
 .site-nav a:hover, .site-nav a:focus-visible { color: var(--lavanda-testo); }
-@media (max-width: 640px) { .site-nav { display: none; } }
+@media (max-width: 640px) {
+  .site-header { flex-wrap: wrap; gap: 12px; }
+  .site-nav { display: none; }
+  .header-actions .btn-ig { padding-inline: 12px; }
+}
 
 .btn-ig {
   display: inline-block;
@@ -268,6 +273,57 @@ img.circle { border-radius: 50%; aspect-ratio: 1; object-fit: cover; }
 @media (max-width: 760px) {
   .step { grid-template-columns: 40px minmax(0, 1fr); gap: 18px; }
   .step .thumb { grid-column: 2; width: 100%; max-width: 280px; }
+}
+
+.video-trigger {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  border: 1px solid var(--hairline);
+  padding: 8px;
+  text-decoration: none;
+}
+.video-trigger img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-trigger span {
+  position: relative;
+  padding: 5px 10px;
+  color: var(--paper);
+  background: var(--lavanda-testo);
+  font-size: 13px;
+}
+.video-trigger:hover span, .video-trigger:focus-visible span { text-decoration: underline; }
+
+.video-dialog {
+  width: min(92vw, 520px);
+  max-height: 92vh;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  color: var(--ink);
+}
+.video-dialog::backdrop { background: var(--ink); opacity: .7; }
+.video-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.video-dialog-header h2 { font-size: 1.35rem; margin: 0; }
+.video-dialog-header button { cursor: pointer; font-family: inherit; background: var(--lavanda-testo); border: 1px solid var(--lavanda-testo); }
+.video-dialog video:not([hidden]) {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 72vh;
+  margin: 0 auto;
 }
 
 /* scheda olio */

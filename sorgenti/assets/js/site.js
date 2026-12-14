@@ -1,4 +1,57 @@
 (function () {
+  const trigger = document.getElementById('apri-video-distillatore');
+  const dialog = document.getElementById('video-distillatore');
+  if (!trigger || !dialog || typeof dialog.showModal !== 'function' || location.protocol === 'file:') return;
+
+  const video = dialog.querySelector('video');
+  const status = dialog.querySelector('[role="status"]');
+  let loading = false;
+
+  async function playVideo() {
+    try {
+      await video.play();
+    } catch (error) {
+      if (error.name !== 'NotAllowedError' || !dialog.open || video.muted) return;
+      video.muted = true;
+      await video.play().catch(() => {});
+    }
+  }
+
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.addEventListener('click', async (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dialog.showModal();
+    if (video.hasAttribute('src')) {
+      await playVideo();
+      return;
+    }
+    if (loading) return;
+
+    loading = true;
+    status.textContent = 'Caricamento del video…';
+    status.hidden = false;
+    try {
+      // Un file locale al browser permette di scorrere il video anche se il server
+      // di file statici non risponde alle richieste di intervalli di byte.
+      const response = await fetch(trigger.href);
+      if (!response.ok) throw new Error('Video non disponibile');
+      video.src = URL.createObjectURL(await response.blob());
+      video.hidden = false;
+      status.hidden = true;
+      if (dialog.open) await playVideo();
+    } catch {
+      status.textContent = 'Impossibile caricare il video. Chiudi la finestra e riprova.';
+    } finally {
+      loading = false;
+    }
+  });
+
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => video.pause());
+})();
+
+(function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
   const svgNS = 'http://www.w3.org/2000/svg';

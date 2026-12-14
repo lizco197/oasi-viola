@@ -16,7 +16,7 @@ Le istruzioni operative sono in `GUIDA-MESSA-IN-PRODUZIONE.md`.
 **Oggetto.** La cartella `sito/` del pacchetto, cioè quello che viene pubblicato. È generata dal programma `scripts/sito.py` a partire da `sorgenti/` e contiene:
 
 - `index.html`: la pagina unica del sito, con l'informativa privacy, e dentro **tutto** quello che serve (stile, carattere tipografico, script delle animazioni, foto);
-- `og-image.jpg`, `favicon.svg`, `robots.txt`, `sitemap.xml`: file per social, icona e motori di ricerca;
+- `og-image.jpg`, `favicon.svg`, `favicon.png`, `robots.txt`, `sitemap.xml`: file per social, icona e motori di ricerca;
 - `_headers`, `_redirects`, `.htaccess`: impostazioni di sicurezza e redirect per i diversi hosting.
 
 Sono stati controllati anche le sorgenti e il programma che genera `sito/`.
@@ -79,12 +79,12 @@ Tutti i rilievi erano di gravità bassa o informativa e sono stati corretti o do
 **Content-Security-Policy della pagina.** Viene calcolata da `genera` a ogni esecuzione e non si scrive a mano:
 
 ```
-default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src data:; font-src data:;
+default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src 'self' data:; font-src data:; connect-src 'self'; media-src blob:;
 base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests
 ```
 
 - `script-src` e `style-src` contengono l'impronta sha256 dell'unico script e dell'unico stile della pagina: qualsiasi altro script o stile, anche inserito di nascosto, viene bloccato. L'impronta cambia a ogni modifica di stile o animazioni e `genera` la ricalcola.
-- `img-src data:` e `font-src data:`: immagini e caratteri funzionano solo se incorporati nella pagina; nessun altro server può essere contattato (`default-src 'none'` blocca anche le connessioni).
+- `img-src 'self' data:` consente le immagini incorporate e quelle sullo stesso sito, tra cui la favicon. `font-src data:` consente i caratteri incorporati; `connect-src 'self'` permette di scaricare il video dallo stesso sito al clic, e `media-src blob:` consente di riprodurlo nel browser.
 - Il blocco di dati strutturati per Google (`application/ld+json`) non è uno script eseguibile e resta com'è.
 - La stessa regola è nel `<meta http-equiv="Content-Security-Policy">` di `sito/index.html`, che funziona anche sugli hosting senza header, e negli header HTTP, dove si aggiunge `frame-ancestors 'none'` (i browser non la accettano dentro la pagina).
 

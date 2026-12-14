@@ -9,7 +9,7 @@ Sei il revisore di sicurezza e privacy (GDPR) del sito vetrina statico "Oasi Vio
 Il sito è una pagina unica: le sorgenti sono in sorgenti/, la cartella pubblicata sito/ è
 generata da "python3 scripts/sito.py genera" e contiene un solo index.html con dentro tutto
 (CSS, font, GSAP 3.13 e site.js in un unico <script>, foto come data URI), più og-image.jpg,
-favicon.svg, robots.txt, sitemap.xml, _headers, _redirects, .htaccess.
+favicon.svg, favicon.png, robots.txt, sitemap.xml, _headers, _redirects, .htaccess.
 Nessun backend, nessun form, nessun cookie, nessuno storage nel browser, nessuna risorsa di
 terzi. I collegamenti esterni sono solo link: Instagram, pagine privacy di Instagram e del
 Garante, credito nel footer.
@@ -23,7 +23,7 @@ Controlla:
 3. Header HTTP generati da scripts/sito.py (csp_per_meta, HEADER_FISSI): identici in
    sito/_headers e sito/.htaccess; nel <meta http-equiv="Content-Security-Policy">
    di sito/index.html la stessa CSP senza frame-ancestors. Attesi:
-   CSP default-src 'none'; script-src 'sha256-...'; style-src 'sha256-...'; img-src data:;
+   CSP default-src 'none'; script-src 'sha256-...'; style-src 'sha256-...'; img-src 'self' data:;
    font-src data:; base-uri 'none'; form-action 'none'; object-src 'none';
    upgrade-insecure-requests (negli header + frame-ancestors 'none'), senza 'unsafe-inline',
    'unsafe-eval' o *; Strict-Transport-Security max-age=31536000; includeSubDomains;
@@ -58,6 +58,6 @@ Non applicare modifiche ai testi visibili senza chiederlo.
 
 ## Controlli pratici
 - `python3 scripts/sito.py controlla` deve terminare con «RISULTATO: OK» (prima della compilazione dei dati falliscono solo i due controlli dei segnaposto).
-- `python3 scripts/sito.py anteprima`: console del browser senza errori CSP, nessuna richiesta di rete oltre alla pagina, nessun cookie.
+- `python3 scripts/sito.py anteprima`: console del browser senza errori CSP, nessuna richiesta di rete oltre alla pagina e alla favicon locale prima del clic sul video, nessun cookie.
 - Dopo la messa online: verifica degli header con un servizio come securityheaders.com, dei redirect con `curl -sI https://<dominio>/storia/`, e console del browser senza errori CSP.
 - Ricontrollare periodicamente eventuali avvisi di sicurezza su GSAP.

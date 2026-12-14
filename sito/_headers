@@ -2,7 +2,7 @@
 # File GENERATO da scripts/sito.py: non modificarlo a mano, si riscrive a ogni "genera".
 # Gli stessi header sono in .htaccess.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-i5opLPPECSbreDnln77jqoGz8YQ7h8JnT4F9fOtOXzc='; style-src 'sha256-s91RMPn+ltT3UXob+Mmhr5+ElfBzrQPQ0dhnyM53qGE='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-S6OPU88lBUENwr5AE/w6J3+uGVY6Kc3UCUamQLBY2bs='; style-src 'sha256-BnRYanaWdNbO9B/BaCD+lkElfDWnVDfiRPYq83RfHcM='; img-src 'self' data:; font-src data:; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

@@ -35,7 +35,7 @@ Il pacchetto contiene il sito in **due forme**:
 | `sito/index.html` | **Tutto il sito in un solo file**: testi, informativa privacy, stile, carattere tipografico, animazioni e foto. | **Sì** |
 | `sito/robots.txt`, `sito/sitemap.xml` | Indicazioni per i motori di ricerca. | Sì |
 | `sito/og-image.jpg` | L'immagine che compare quando il link del sito viene condiviso (social, WhatsApp). | Sì |
-| `sito/favicon.svg` | L'icona del sito (è anche già dentro `index.html`). | Sì |
+| `sito/favicon.png` | Favicon quadrata da 128 × 128 px, collegata dalla home per i browser e per Google. | Sì |
 | `sito/_headers`, `sito/_redirects` | Impostazioni di sicurezza e redirect per Cloudflare Pages e Netlify. | Sì, insieme al resto di `sito/` |
 | `sito/.htaccess` | Le stesse impostazioni per gli hosting tradizionali (Apache). È un file nascosto. | Sì, insieme al resto di `sito/` |
 | `sorgenti/` | I file da modificare: la pagina (`index.html`), il foglio di stile, le animazioni, il carattere tipografico, le foto. | No |
@@ -559,7 +559,7 @@ Oggi il sito **non ha cookie, non usa servizi di terzi e non ha moduli**: per qu
 - unisce i tre file JavaScript in un solo `<script>` e il foglio di stile, con i caratteri, in un solo `<style>`, e ne calcola l'impronta (hash `sha256`);
 - scrive la regola nel `<meta http-equiv="Content-Security-Policy">` di `sito/index.html` e, con in più `frame-ancestors 'none'` (che funziona solo come header), in `sito/_headers` e `sito/.htaccess`. La politica proviene dalla stessa generazione.
 
-Oggi la regola è: `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests`. Funzionano solo lo script e lo stile con quell'impronta; immagini e caratteri solo se incorporati nella pagina; nessun collegamento ad altri server. Per questo, dopo una modifica allo stile o alle animazioni, l'impronta cambia e basta rilanciare `genera`.
+Oggi la regola è: `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src 'self' data:; font-src data:; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests`. Funzionano solo lo script e lo stile con quell'impronta; caratteri incorporati, immagini incorporate o servite dal sito stesso; nessun collegamento ad altri server. Per questo, dopo una modifica allo stile o alle animazioni, l'impronta cambia e basta rilanciare `genera`.
 
 Per un servizio nuovo, oltre a informativa e consenso:
 
@@ -672,7 +672,7 @@ Chiedi sempre all'assistente di elencare i file che ha modificato. Prima di pubb
 
 Il sito è pensato per caricarsi bene anche da telefono, con una connessione normale.
 
-**Tutto in una richiesta.** Il browser scarica un solo file, `index.html`, e non chiede nient'altro a nessun server (l'immagine `og-image.jpg` la scaricano solo i social quando il link viene condiviso). Il file pesa **1182,4 KB**; gli hosting di norma lo comprimono durante l'invio, e compresso arriva a **circa 834 KB**. Su Apache la compressione la attiva `.htaccess`, se l'hosting ha i moduli necessari: senza compressione, su una rete lenta, le animazioni allo scorrimento partono circa 2 secondi più tardi.
+**Pagina e favicon.** Il browser scarica `index.html` e può richiedere la favicon allo stesso sito. Il video del distillatore viene caricato quando si apre il lettore (l'immagine `og-image.jpg` la scaricano solo i social quando il link viene condiviso). Il file pesa **1182,4 KB**; gli hosting di norma lo comprimono durante l'invio, e compresso arriva a **circa 834 KB**. Su Apache la compressione la attiva `.htaccess`, se l'hosting ha i moduli necessari: senza compressione, su una rete lenta, le animazioni allo scorrimento partono circa 2 secondi più tardi.
 
 | Parte di `index.html` | Peso nel file |
 |---|---|

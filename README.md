@@ -61,7 +61,7 @@ Il sito esiste in due forme:
 - **`sorgenti/`**: i file **da modificare**, normali e leggibili (pagina, foglio di stile, animazioni, caratteri, foto).
 - **`sito/`**: la cartella **da pubblicare**. Non si modifica a mano: la crea il programma `scripts/sito.py` partendo da `sorgenti/`.
 
-Dentro `sito/` c'è un solo **`index.html` che contiene tutto**: testi, stile, carattere tipografico, animazioni e foto. Si può aprire con un **doppio clic** per vederlo sul computer, oppure mandarlo alla titolare perché lo apra dal telefono. Accanto ci sono solo file per i motori di ricerca (`robots.txt`, `sitemap.xml`), per le anteprime sui social (`og-image.jpg`), l'icona (`favicon.svg`) e le impostazioni di sicurezza per i vari hosting (`_headers`, `_redirects`, `.htaccess`).
+Dentro `sito/` c'è un solo **`index.html` che contiene tutto**: testi, stile, carattere tipografico, animazioni e foto. Si può aprire con un **doppio clic** per vederlo sul computer, oppure mandarlo alla titolare perché lo apra dal telefono. Accanto ci sono solo file per i motori di ricerca (`robots.txt`, `sitemap.xml`), per le anteprime sui social (`og-image.jpg`), l'icona quadrata per Google (`favicon.png`), il suo originale (`favicon.svg`), il video del distillatore (`distillatore.mp4`, caricato al clic) e le impostazioni di sicurezza per i vari hosting (`_headers`, `_redirects`, `.htaccess`).
 
 **Dopo ogni modifica alle sorgenti va rilanciato `genera`**, altrimenti `sito/` resta alla versione precedente.
 
@@ -95,11 +95,11 @@ sorgenti/                         <- I FILE DA MODIFICARE
   assets/fonts/                   il carattere tipografico Fraunces e la sua licenza
   assets/img/                     le foto usate dal sito (formato WebP)
   assets/img-originali/           le foto di partenza in JPG (non finiscono nel sito)
-  og-image.jpg favicon.svg robots.txt sitemap.xml
+  og-image.jpg favicon.svg favicon.png robots.txt sitemap.xml distillatore.mp4
 
 sito/                             <- L'UNICA CARTELLA DA PUBBLICARE (generata, non modificarla a mano)
   index.html                      tutto il sito in un file
-  og-image.jpg favicon.svg robots.txt sitemap.xml
+  og-image.jpg favicon.svg favicon.png robots.txt sitemap.xml distillatore.mp4
   _headers _redirects .htaccess   impostazioni di sicurezza e redirect per i diversi hosting
 
 scripts/

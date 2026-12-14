@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Oasi Viola — Olio essenziale di lavanda artigianale</title>
   <meta name="description" content="Oasi Viola, il lavandeto di Silvia: olio essenziale di lavanda coltivato, raccolto a mano e distillato in corrente di vapore, in piccoli lotti." />
@@ -12,7 +12,7 @@
   <meta property="og:url" content="https://oasiviola.com/" />
   <meta property="og:image" content="https://oasiviola.com/og-image.jpg" />
   <link rel="canonical" href="https://oasiviola.com/" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.png" type="image/png" sizes="128x128" />
   <link rel="preload" href="/assets/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/site.css" />
@@ -185,7 +185,14 @@
           </div>
           <div class="step">
             <span class="n">3</span>
-            <div><h3>Distillo in corrente di vapore</h3><p>I fiori entrano subito nel distillatore. La distillazione è lenta — fino a sei ore — per non perdere alcun principio attivo.</p></div>
+            <div>
+              <h3>Distillo in corrente di vapore</h3>
+              <p>I fiori entrano subito nel distillatore. La distillazione è lenta — fino a sei ore — per non perdere alcun principio attivo.</p>
+            </div>
+            <a class="thumb video-trigger" id="apri-video-distillatore" href="distillatore.mp4">
+              <img src="/assets/img/distillatore-video.webp" alt="" width="560" height="420" loading="lazy" decoding="async" />
+              <span>Guarda il video</span>
+            </a>
           </div>
           <div class="step">
             <span class="n">4</span>
@@ -450,6 +457,15 @@
 
 <script src="/assets/js/gsap.min.js"></script>
 <script src="/assets/js/ScrollTrigger.min.js"></script>
+<dialog class="video-dialog" id="video-distillatore" aria-labelledby="titolo-video-distillatore">
+  <div class="video-dialog-header">
+    <h2 id="titolo-video-distillatore">Il distillatore</h2>
+    <button class="btn-ig" type="button" autofocus>Chiudi</button>
+  </div>
+  <p role="status" hidden></p>
+  <video controls playsinline preload="none" aria-labelledby="titolo-video-distillatore" hidden></video>
+</dialog>
+
 <script src="/assets/js/site.js"></script>
 </body>
 </html>

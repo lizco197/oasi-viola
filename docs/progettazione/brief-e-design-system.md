@@ -68,7 +68,7 @@ Dominio dedicato con email, anteprima statica di Instagram che carica il contenu
 - **GSAP 3.13.0 + ScrollTrigger 3.13.0** minificati in `sorgenti/assets/js/` (licenza standard GSAP: mantenere l'header di licenza nei file).
 - Font **Fraunces** variabile in `sorgenti/assets/fonts/`: `fraunces-normal.woff2`, `fraunces-italic.woff2`, subset latino (U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2733) con assi `opsz` e `wght` e tabella name completa; `@font-face` con `font-weight: 300 600` e `font-display: block` (i caratteri sono nella pagina e pronti in pochi decimi di secondo: niente lampo nel carattere di riserva). Licenza SIL OFL 1.1 in `assets/fonts/OFL.txt`, nessun Reserved Font Name. I file di partenza sono in `assets/fonts/originali/` e non finiscono nel sito.
 - `python3 scripts/sito.py genera` produce `sito/index.html`, un unico file con tutto incorporato (vedi parte 3).
-- Nessun cookie, nessuno storage nel browser, nessuna richiesta di rete oltre alla pagina. Le sole uscite sono link verso Instagram, le pagine privacy di Instagram e del Garante e il credito nel footer.
+- Nessun cookie, nessuno storage nel browser, nessuna richiesta di rete oltre alla pagina e alla favicon locale fino al clic sul video. Le sole uscite sono link verso Instagram, le pagine privacy di Instagram e del Garante e il credito nel footer.
 
 ### Token colore (`:root`)
 | Variabile | Valore | Uso |
@@ -168,7 +168,7 @@ Miglioria consigliata (non ancora applicata, cambia leggermente la resa): fondo 
 - 9 foto **WebP** senza EXIF in `sorgenti/assets/img/`: hero 1440×1083 (157,6 KB), foto delle sezioni alla risoluzione dell'originale (720×720, 900×1200, 900×1195), miniature dei passi 560×420 e 560×560. Totale 614,5 KB. `piante-fioritura` (molti piccoli fiori viola) è codificata con la conversione colore «sharp YUV», che tiene il viola a parità di peso. Una sola versione per foto, niente `srcset`. Gli originali JPG sono in `sorgenti/assets/img-originali/`.
 - `og-image.jpg` 1200×630 JPG in `sorgenti/`, copiata accanto a `index.html`.
 - Tutte con `alt` descrittivo e `width`/`height` reali; sotto la piega `loading="lazy" decoding="async"`.
-- Favicon solo SVG (rametto di lavanda), incorporata nella pagina generata e copiata come `favicon.svg`: manca un PNG / apple-touch-icon di riserva.
+- Favicon del rametto di lavanda in PNG quadrato da 128 × 128 px, collegata dalla home a `favicon.png` per la scansione di Google.
 - Una sola pagina: `title`, `description`, `og:*`, canonical; URL assoluti sul dominio segnaposto `https://il-tuo-dominio.example`, da sostituire con `python3 scripts/sito.py dominio`. Sitemap con un solo URL.
 
 ---
@@ -180,9 +180,9 @@ sorgenti/                 ← si modifica qui
   index.html
   assets/css/site.css  assets/js/  assets/fonts/ (+ OFL.txt, originali/)
   assets/img/*.webp    assets/img-originali/*.jpg (non pubblicate)
-  og-image.jpg  favicon.svg  robots.txt  sitemap.xml
+  og-image.jpg  favicon.svg  favicon.png  robots.txt  sitemap.xml  distillatore.mp4
 sito/                     ← generata, SOLO questa cartella va pubblicata
-  index.html  og-image.jpg  favicon.svg  robots.txt  sitemap.xml
+  index.html  og-image.jpg  favicon.svg  favicon.png  robots.txt  sitemap.xml  distillatore.mp4
   _headers  _redirects   .htaccess
 scripts/sito.py           ← genera | dominio | controlla | anteprima
 docs/progettazione/       ← questo kit
@@ -195,9 +195,9 @@ Solo libreria standard di Python 3.8+. Partendo da `sorgenti/index.html`:
 1. Il `<link rel="stylesheet">` diventa un `<style>` con `site.css`; i `url()` dei caratteri diventano `data:font/woff2;base64,…` e in testa allo stile si aggiunge la nota di licenza di Fraunces.
 2. I `<link rel="preload">` delle sorgenti (utili solo all'anteprima di `sorgenti/`) vengono tolti: tutto è già nella pagina.
 3. I tre `<script src>` (GSAP, ScrollTrigger, `site.js`) diventano **un solo `<script>` inline** alla fine del body, nell'ordine originale, con le intestazioni di licenza intatte.
-4. `src` di `<img>` e favicon diventano data URI.
+4. `src` di `<img>` diventa un data URI. La favicon `favicon.png` mantiene un URL locale.
 5. Il meta CSP delle sorgenti (a `'self'`) viene sostituito dalla CSP a hash (sotto). Il JSON-LD resta com'è.
-6. Accanto a `index.html` vengono copiati `og-image.jpg`, `favicon.svg`, `robots.txt`, `sitemap.xml` e scritti `_headers`, `_redirects`, `.htaccess`, tutti da un unico elenco di header (`HEADER_FISSI`) e di redirect (`REDIRECT`).
+6. Accanto a `index.html` vengono copiati `og-image.jpg`, `favicon.svg`, `favicon.png`, `robots.txt`, `sitemap.xml` e scritti `_headers`, `_redirects`, `.htaccess`, tutti da un unico elenco di header (`HEADER_FISSI`) e di redirect (`REDIRECT`).
 7. Ordine nel file: head con CSS e caratteri → hero (testi, poi foto) → bottone Instagram fisso → contenuti → footer → informativa → script.
 8. Uscita **deterministica** (stesse sorgenti → stessi byte). I file in `sito/` che non vengono più generati sono tolti, quelli nascosti (`.git`, `.well-known`, `.DS_Store`) lasciati stare.
 9. `genera` si ferma con un errore, senza toccare `sito/`, se trova risorse esterne, `<script>` o `<style>` inline, `<link>` di tipo sconosciuto, `<script`/`</script`/`<!--` nei file JS, `</style` o `@import` nel CSS, file mancanti. A fine lavoro stampa i pesi e il budget delle foto.
@@ -205,7 +205,7 @@ Solo libreria standard di Python 3.8+. Partendo da `sorgenti/index.html`:
 `controlla` rigenera in una cartella temporanea e confronta byte per byte con `sito/`, poi cerca segnaposto, file mancanti, stili e script nell'HTML delle sorgenti, hash mancanti nella CSP, `sito/.git` e peso delle foto. `anteprima` serve `sito/` su `http://localhost:8000` con gli stessi header e redirect dell'hosting (`anteprima sorgenti` serve le sorgenti così come sono).
 
 ### Sicurezza
-- **CSP del file unico** (meta, senza `frame-ancestors`): `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests`. Gli hash si ricalcolano a ogni `genera`. Negli header la stessa CSP più `frame-ancestors 'none'`, con HSTS (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microfono, geolocalizzazione, pagamenti, USB, topics disattivati), `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`. **Non si scrivono a mano:** vanno cambiati in `scripts/sito.py` (`csp_per_meta`, `HEADER_FISSI`).
+- **CSP del file unico** (meta, senza `frame-ancestors`): `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src 'self' data:; font-src data:; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests`. Gli hash si ricalcolano a ogni `genera`. Negli header la stessa CSP più `frame-ancestors 'none'`, con HSTS (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microfono, geolocalizzazione, pagamenti, USB, topics disattivati), `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`. **Non si scrivono a mano:** vanno cambiati in `scripts/sito.py` (`csp_per_meta`, `HEADER_FISSI`).
 - Conseguenza della CSP: **niente attributi `style="..."`, niente `<script>` o `<style>` inline nelle sorgenti, niente gestori `on…=` né `javascript:`**. Il JSON-LD (`type="application/ld+json"`) è un blocco dati ed è ammesso.
 - **Redirect 301** dai vecchi indirizzi: `/storia/` → `/#storia`, `/metodo/` → `/#metodo`, `/olio/` → `/#olio`, `/privacy/` → `/#privacy` (in `_redirects`, `.htaccess`).
 - **Privacy:** il sito non usa cookie né storage, non ha form, non carica risorse di terzi. Restano i log tecnici dell'hosting (IP, user-agent), descritti nell'informativa `#privacy`. Nessun banner cookie necessario finché resta così.

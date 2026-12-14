@@ -51,7 +51,8 @@ DOMINIO_SEGNAPOSTO = "https://il-tuo-dominio.example"
 DATI_SEGNAPOSTO = "[DA COMPILARE"
 
 # File copiati cosi' come sono da sorgenti/ a sito/, accanto a index.html
-FILE_COPIATI = ("og-image.jpg", "favicon.svg", "robots.txt", "sitemap.xml")
+FAVICON = "favicon.png"
+FILE_COPIATI = ("og-image.jpg", "favicon.svg", FAVICON, "robots.txt", "sitemap.xml", "distillatore.mp4")
 
 # File delle sorgenti in cui compare il dominio del sito
 FILE_CON_DOMINIO = ("index.html", "robots.txt", "sitemap.xml")
@@ -116,6 +117,7 @@ TIPI_ANTEPRIMA.update({
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
+    ".mp4": "video/mp4",
     ".json": "application/json",
     ".txt": "text/plain; charset=utf-8",
     ".xml": "application/xml",
@@ -177,8 +179,8 @@ def hash_csp(testo):
 def csp_per_meta(hash_script, hash_stile):
     """Content-Security-Policy del file unico (meta, senza frame-ancestors).
 
-    Solo gli script e gli stili con l'hash indicato possono funzionare; immagini e
-    caratteri solo se incorporati (data:); nessun collegamento ad altri server.
+    Script e stili richiedono l'hash indicato. Il video viene scaricato dallo
+    stesso sito e riprodotto tramite un URL blob locale al browser.
     """
     def sorgenti(hashes):
         return " ".join("'%s'" % h for h in hashes) if hashes else "'none'"
@@ -187,8 +189,10 @@ def csp_per_meta(hash_script, hash_stile):
         "default-src 'none'",
         "script-src " + sorgenti(hash_script),
         "style-src " + sorgenti(hash_stile),
-        "img-src data:",
+        "img-src 'self' data:",
         "font-src data:",
+        "connect-src 'self'",
+        "media-src blob:",
         "base-uri 'none'",
         "form-action 'none'",
         "object-src 'none'",
@@ -425,7 +429,7 @@ class Generatore:
                 return togli()  # superfluo: tutto e' gia' dentro la pagina
             if rel & {"icon", "apple-touch-icon", "mask-icon"}:
                 percorso = self.file_locale(href, self.sorgenti, dove)
-                if percorso is None:
+                if percorso is None or percorso == self.sorgenti / FAVICON:
                     return originale
                 uri, _ = self.data_uri(percorso, dove)
                 self.pesi["icona"] += len(uri)
@@ -593,6 +597,7 @@ RedirectMatch 404 ^/(_headers|_redirects)$
 # Tipi MIME corretti (necessari con X-Content-Type-Options: nosniff)
 <IfModule mod_mime.c>
   AddType image/svg+xml .svg
+  AddType video/mp4 .mp4
   AddDefaultCharset utf-8
 </IfModule>
 
@@ -794,8 +799,9 @@ def occorrenze(cartella, cerca, solo=None):
     for nome, percorso in file_in(cartella).items():
         if solo is not None and nome not in solo:
             continue
-        if percorso.suffix.lower() in TIPI_INCORPORABILI and percorso.suffix.lower() != ".svg":
-            continue  # foto e caratteri: file binari
+        estensione = percorso.suffix.lower()
+        if estensione == ".mp4" or (estensione in TIPI_INCORPORABILI and estensione != ".svg"):
+            continue  # immagini, font e video binari
         righe = percorso.read_bytes().decode("utf-8", errors="replace").split("\n")
         for numero, riga in enumerate(righe, 1):
             quante = riga.count(cerca)
