@@ -50,9 +50,12 @@ SITO = RADICE / "sito"
 DOMINIO_SEGNAPOSTO = "https://il-tuo-dominio.example"
 DATI_SEGNAPOSTO = "[DA COMPILARE"
 
-# File copiati cosi' come sono da sorgenti/ a sito/, accanto a index.html
+# File copiati cosi' come sono da sorgenti/ a sito/
 FAVICON = "favicon.png"
-FILE_COPIATI = ("og-image.jpg", "favicon.svg", FAVICON, "robots.txt", "sitemap.xml", "distillatore.mp4")
+FILE_COPIATI = (
+    "og-image.jpg", "favicon.svg", FAVICON, "robots.txt", "sitemap.xml", "distillatore.mp4",
+    "assets/img/flacone-sacchetti.webp",
+)
 
 # File delle sorgenti in cui compare il dominio del sito
 FILE_CON_DOMINIO = ("index.html", "robots.txt", "sitemap.xml")

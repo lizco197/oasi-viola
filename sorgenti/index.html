@@ -4,13 +4,15 @@
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Oasi Viola — Olio essenziale di lavanda artigianale</title>
-  <meta name="description" content="Oasi Viola, il lavandeto di Silvia: olio essenziale di lavanda coltivato, raccolto a mano e distillato in corrente di vapore, in piccoli lotti." />
+  <title>Oasi Viola — Lavandeto a Vicenza e olio essenziale di lavanda</title>
+  <meta name="description" content="Nel suo lavandeto a Vicenza Silvia coltiva lavanda officinale. Vendita online di olio essenziale puro di lavanda, di produzione artigianale propria." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Oasi Viola — Olio essenziale di lavanda artigianale" />
-  <meta property="og:description" content="Essenza di natura: lavanda coltivata e distillata a mano, in piccoli lotti." />
+  <meta property="og:site_name" content="Oasi Viola" />
+  <meta property="og:title" content="Oasi Viola — Lavandeto a Vicenza e olio essenziale di lavanda" />
+  <meta property="og:description" content="Il Lavandeto di Silvia a Vicenza. Coltivazione di lavanda officinale e olio essenziale puro di produzione artigianale, in piccoli lotti." />
   <meta property="og:url" content="https://oasiviola.com/" />
   <meta property="og:image" content="https://oasiviola.com/og-image.jpg" />
+  <meta property="og:image:alt" content="Filari di lavanda nel lavandeto di Silvia" />
   <link rel="canonical" href="https://oasiviola.com/" />
   <link rel="icon" href="favicon.png" type="image/png" sizes="128x128" />
   <link rel="preload" href="/assets/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -21,14 +23,46 @@
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "@id": "https://oasiviola.com/#sito",
+        "url": "https://oasiviola.com/",
+        "name": "Oasi Viola",
+        "alternateName": "Il Lavandeto di Silvia",
+        "inLanguage": "it",
+        "description": "Il Lavandeto di Silvia a Vicenza racconta la coltivazione della lavanda officinale e vende olio essenziale puro di lavanda di produzione artigianale propria.",
+        "about": [
+          { "@type": "Thing", "name": "Lavanda" },
+          { "@id": "https://oasiviola.com/#prodotto-olio" }
+        ],
+        "publisher": { "@id": "https://oasiviola.com/#oasi-viola" }
+      },
+      {
         "@type": "LocalBusiness",
         "@id": "https://oasiviola.com/#oasi-viola",
         "name": "Oasi Viola",
         "alternateName": "Il Lavandeto di Silvia",
-        "description": "Produzione artigianale di olio essenziale di lavanda: coltivazione, raccolta a mano e distillazione in corrente di vapore in piccoli lotti.",
+        "description": "Nel lavandeto Oasi Viola a Vicenza, Silvia coltiva lavanda officinale (Lavandula officinalis), la raccoglie a mano e produce olio essenziale puro di lavanda con distillazione in corrente di vapore, in piccoli lotti.",
+        "location": { "@type": "Place", "name": "Vicenza" },
         "url": "https://oasiviola.com/",
         "image": "https://oasiviola.com/og-image.jpg",
-        "sameAs": ["https://www.instagram.com/oasi.viola/"]
+        "logo": "https://oasiviola.com/favicon.png",
+        "sameAs": ["https://www.instagram.com/oasi.viola/"],
+        "hasShippingService": {
+          "@type": "ShippingService",
+          "name": "Spedizione in Italia",
+          "shippingConditions": {
+            "@type": "ShippingConditions",
+            "shippingDestination": {
+              "@type": "DefinedRegion",
+              "addressCountry": "IT"
+            },
+            "shippingRate": {
+              "@type": "MonetaryAmount",
+              "value": 5,
+              "currency": "EUR"
+            }
+          }
+        }
       },
       {
         "@type": "Product",
@@ -36,13 +70,15 @@
         "name": "Olio essenziale di lavanda Oasi Viola",
         "description": "Olio essenziale di lavanda 100% puro, distillato in corrente di vapore in piccoli lotti artigianali. Formato 10 ml.",
         "url": "https://oasiviola.com/#olio",
-        "image": "https://oasiviola.com/og-image.jpg",
+        "image": "https://oasiviola.com/assets/img/flacone-sacchetti.webp",
         "brand": { "@type": "Brand", "name": "Oasi Viola" },
         "offers": {
           "@type": "Offer",
           "url": "https://oasiviola.com/#olio",
           "price": 25,
-          "priceCurrency": "EUR"
+          "priceCurrency": "EUR",
+          "availability": "https://schema.org/InStock",
+          "seller": { "@id": "https://oasiviola.com/#oasi-viola" }
         }
       }
     ]
@@ -244,7 +280,8 @@
             <dt>Metodo</dt><dd>Distillazione lenta in corrente di vapore, fino a ~6 ore</dd>
             <dt>Lotto</dt><dd>Produzione annuale limitata, in piccoli lotti</dd>
             <dt>Prezzo</dt><dd>25&nbsp;&euro;</dd>
-            <dt>Spedizione</dt><dd>5&nbsp;&euro;</dd>
+            <dt>Disponibilità</dt><dd>Disponibile</dd>
+            <dt>Spedizione in Italia</dt><dd>5&nbsp;&euro;</dd>
           </dl>
           <p class="flag">Prodotto artigianale per la profumazione e il benessere quotidiano. Nessuna finalità terapeutica.</p>
           <p>Mi piace entrare in contatto con chi vorrebbe provare il mio olio. Per questo vi invito a scrivermi su Instagram e, se vi fa piacere, a incontrarci di persona.</p>

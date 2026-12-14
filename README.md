@@ -44,9 +44,11 @@ Il file [wrangler.jsonc](wrangler.jsonc) configura il Worker `oasi-viola` per se
 
 Per verificare Wrangler dal terminale senza effettuare un deploy, esegui `npx wrangler deploy --dry-run` dalla radice del progetto. [Configurazione Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Hosting di file statici](https://developers.cloudflare.com/workers/static-assets/binding/)
 
+Aggiorna `lastmod` in `sorgenti/sitemap.xml` con la data reale quando cambi in modo significativo la pagina o i suoi dati strutturati.
+
 ### Collegare Stripe Payment Links
 
-I pulsanti **Acquista** nella testata e nella sezione `#olio` collegano l'olio da 10 ml al checkout Stripe in modalità operativa. L'idrolato si presenta nella stessa sezione con il contatto Instagram. Se cambia il prezzo dell'olio o la tariffa di spedizione, aggiorna Stripe e la scheda visibile in `sorgenti/index.html`. Quando cambia il prezzo dell'olio, aggiorna anche `offers.price` nei dati per Google.
+I pulsanti **Acquista** nella testata e nella sezione `#olio` collegano l'olio da 10 ml al checkout Stripe in modalità operativa. L'idrolato si presenta nella stessa sezione con il contatto Instagram. Se cambia il prezzo dell'olio o la tariffa di spedizione, aggiorna Stripe e la scheda visibile in `sorgenti/index.html`. Nei dati per Google, aggiorna `offers.price` quando cambia il prezzo e `hasShippingService.shippingConditions.shippingRate.value` quando cambia la tariffa. Se l'olio si esaurisce, aggiorna la scheda visibile e imposta `offers.availability` a `https://schema.org/OutOfStock`, in accordo con la disponibilità su Stripe.
 
 1. In Stripe, apri il link dell'olio in **Payment Links → ⋯ → Edit**. In **Options**, abilita **Collect customer addresses → Billing and shipping addresses**. Scegli i paesi in cui spedisci e aggiungi l'eventuale tariffa. [Indirizzi e spedizione](https://docs.stripe.com/payment-links/customize#collect-customer-addresses-and-phone-numbers)
 2. **Acquista** apre Stripe in una nuova scheda. Se vuoi anche un ritorno automatico dopo il pagamento, nella scheda **After payment** imposta il reindirizzamento all'indirizzo pubblico del sito con `#olio`. [Conferma e reindirizzamento](https://docs.stripe.com/payment-links/post-payment)
@@ -61,7 +63,7 @@ Il sito esiste in due forme:
 - **`sorgenti/`**: i file **da modificare**, normali e leggibili (pagina, foglio di stile, animazioni, caratteri, foto).
 - **`sito/`**: la cartella **da pubblicare**. Non si modifica a mano: la crea il programma `scripts/sito.py` partendo da `sorgenti/`.
 
-Dentro `sito/` c'è un solo **`index.html` che contiene tutto**: testi, stile, carattere tipografico, animazioni e foto. Si può aprire con un **doppio clic** per vederlo sul computer, oppure mandarlo alla titolare perché lo apra dal telefono. Accanto ci sono solo file per i motori di ricerca (`robots.txt`, `sitemap.xml`), per le anteprime sui social (`og-image.jpg`), l'icona quadrata per Google (`favicon.png`), il suo originale (`favicon.svg`), il video del distillatore (`distillatore.mp4`, caricato al clic) e le impostazioni di sicurezza per i vari hosting (`_headers`, `_redirects`, `.htaccess`).
+Dentro `sito/` c'è un solo **`index.html` che contiene tutto**: testi, stile, carattere tipografico, animazioni e foto. Si può aprire con un **doppio clic** per vederlo sul computer, oppure mandarlo alla titolare perché lo apra dal telefono. Accanto ci sono solo file per i motori di ricerca (`robots.txt`, `sitemap.xml`), per le anteprime sui social (`og-image.jpg`), per la scheda prodotto di Google (`assets/img/flacone-sacchetti.webp`), l'icona quadrata per Google (`favicon.png`), il suo originale (`favicon.svg`), il video del distillatore (`distillatore.mp4`, caricato al clic) e le impostazioni di sicurezza per i vari hosting (`_headers`, `_redirects`, `.htaccess`).
 
 **Dopo ogni modifica alle sorgenti va rilanciato `genera`**, altrimenti `sito/` resta alla versione precedente.
 

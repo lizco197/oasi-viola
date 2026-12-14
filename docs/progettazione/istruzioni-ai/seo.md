@@ -21,15 +21,16 @@ Verifica o proponi:
 
 Dati strutturati (un solo JSON-LD con @graph in <script type="application/ld+json">, l'unico
 script inline ammesso nelle sorgenti; il generatore lo lascia com'è):
+- WebSite (@id .../#sito): nome, nome alternativo, URL canonico, lingua e publisher;
 - LocalBusiness (@id .../#oasi-viola): name, alternateName, description, url, image, sameAs
-  Instagram; nessun indirizzo se la titolare non lo vuole pubblico;
-- Product (@id .../#prodotto-olio, url .../#olio): l'Offer indica il prezzo dell'olio in EUR, in accordo con la scheda visibile e il checkout;
+  Instagram, logo e servizio di spedizione; nessun indirizzo se la titolare non lo vuole pubblico;
+- Product (@id .../#prodotto-olio, url .../#olio): foto del flacone a un URL pubblico, prezzo in EUR e disponibilità in accordo con la scheda visibile e il checkout;
 - niente proprietà con dati non confermati.
 
 Dominio: finché non è scelto, gli URL assoluti usano https://il-tuo-dominio.example. Si sostituisce
 in sorgenti/index.html, robots.txt e sitemap.xml con:
 python3 scripts/sito.py dominio https://dominio-vero.it   (poi genera)
-La sitemap contiene un solo URL (la pagina); robots.txt indica la sitemap. Nessun noindex deve
+La sitemap contiene l'URL della home e la data del suo ultimo aggiornamento significativo; robots.txt indica la sitemap. Nessun noindex deve
 restare nella pagina. I vecchi indirizzi /storia/ /metodo/ /olio/ /privacy/ hanno un redirect
 301 alle sezioni (nei file generati _redirects e .htaccess).
 
